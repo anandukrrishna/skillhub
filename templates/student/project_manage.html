@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Projects</title>
+</head>
+
+<body>
+    <h2>Manage Projects</h2>
+
+    <button><a href="/AddProject">add</a></button>
+
+    <table border="1">
+        <tr>
+            <th>Sl No</th>
+            <th>student</th>
+
+            <th>Project Title</th>
+            <th>Description</th>
+            <th>date</th>
+            <th>file</th>
+            <th>Action</th>
+        </tr>
+        {% for i in project %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.studentid.name }}</td>
+            <td>{{ i.name }}</td>
+            <td>{{ i.description }}</td>
+            <td>{{ i.date }}</td>
+            <td> {% if i.file %}
+                <a href="{{ i.file.url }}">View File</a>
+                {% else %}
+                No file
+                {% endif %}
+            </td>
+            <td>
+                <a href="/DeleteProject/{{ i.id }}">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Conference Request</title>
+</head>
+
+<body>
+
+    <center>
+        <h2>Send Conference Request</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <table border="1" cellpadding="10">
+
+                <tr>
+                    <td><b>Student Name</b></td>
+                    <td>
+                        <input type="text" value="{{ project.studentid.name }}" readonly>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><b>Project Title</b></td>
+                    <td>
+                        <input type="text" value="{{ project.name }}" readonly>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><b>Conference Name</b></td>
+                    <td>
+                        <input type="text" name="conference_name" required>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><b>Venue</b></td>
+                    <td>
+                        <input type="text" name="venue" required>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><b>Conference Date</b></td>
+                    <td>
+                        <input type="date" name="date" required>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><b>Message</b></td>
+                    <td>
+                        <textarea name="message" rows="5" cols="40" maxlength="300" required></textarea>
+                        <br>
+                        <small>Maximum 300 characters</small>
+                        <br><br>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" align="center">
+                        <input type="submit" value="Send Request">
+                        <input type="reset" value="Clear">
+                    </td>
+                </tr>
+
+            </table>
+
+        </form>
+
+    </center>
+
+</body>
+
+</html>

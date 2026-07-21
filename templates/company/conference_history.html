@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference History</title>
+</head>
+<body>
+
+    <h2>Conference Request History</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Sl No</th>
+            <th>Student Name</th>
+            <th>Project</th>
+            <th>Conference Name</th>
+            <th>Conference Date</th>
+            <th>Venue</th>
+            <th>Student Response</th>
+            <th>Request Sent On</th>
+            <th>Message</th>
+        </tr>
+
+        {% for i in requests %}
+
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.projectid.studentid.name }}</td>
+            <td>{{ i.projectid.name }}</td>
+            <td>{{ i.conferencename }}</td>
+            <td>{{ i.conference_date }}</td>
+            <td>{{ i.venue }}</td>
+            <td>{{ i.status }}</td>
+            <td>{{ i.created_date }}</td>
+            <td title="{{ i.message }}">
+                {{ i.message|truncatechars:25 }}
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="9" align="center">
+                No conference requests found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Staff</title>
+</head>
+
+<body>
+    <h2>Add Staff</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Staff Name</label><br>
+        <input type="text" name="name"><br><br>
+
+        <select name="departmentid">
+            <option value="departmentid">Select Department</option>
+            {% for i in department %}
+            <option value="{{i.id}}">{{ i.name }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Email</label><br>
+        <input type="text" name="email"><br><br>
+
+        <label>Phone Number</label><br>
+        <input type="text" name="phone"><br><br>
+
+        <label>Qualification</label><br>
+        <input type="text" name="qualification"><br><br>
+
+        <label>Password</label><br>
+        <input type="text" name="password"><br><br>
+
+        <label>Address</label><br>
+        <input type="text" name="address"><br><br>
+
+        <label>Photo</label><br>
+        <input type="file" name="photo"><br><br>
+
+        <input type="submit" value="Add Staff">
+
+    </form>
+
+</body>
+
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Staff</title>
+</head>
+
+<body>
+    <h2>Edit Staff</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Staff Name</label><br>
+        <input type="text" name="name" value="{{staff.name}}"><br><br>
+
+        <select name="departmentid">
+            {% for i in department %}
+            <option value="{{ i.id }}" {% if i.id == staff.departmentid.id %}selected{% endif %}>
+                {{ i.name }}
+            </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Email</label><br>
+        <input type="text" name="email" value="{{staff.email}}"><br><br>
+
+        <label>Phone Number</label><br>
+        <input type="text" name="phone" value="{{staff.phone}}"><br><br>
+
+        <label>Qualification</label><br>
+        <input type="text" name="qualification" value="{{staff.qualification}}"><br><br>
+
+        <label>Address</label><br>
+        <input type="text" name="address" value="{{staff.address}}"><br><br>
+
+        <label>Photo</label><br>
+        {% if staff.photo %}
+        <img src="{{ staff.photo.url }}" width="100" height="100"><br>
+        Current Photo<br><br>
+        {% endif %}
+
+        <input type="file" name="photo"><br><br>
+
+        <input type="submit" value="Edit Staff">
+
+    </form>
+
+</body>
+
+</html>

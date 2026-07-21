@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+</head>
+
+<body>
+    <h2>Edit Profile</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Name</label><br>
+        <input type="text" name="name" value="{{student.name}}"><br><br>
+
+        <label>Department</label><br>
+        <select name="departmentid">
+            {% for i in department %}
+            <option value="{{ i.id }}" {% if i.id == student.departmentid.id %}selected{% endif %}>
+                {{ i.name }}
+            </option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Date of Birth</label><br>
+        <input type="date" name="dob" value="{{ student.dob|date:'Y-m-d' }}"><br><br>
+
+     <label>Gender</label><br>
+
+<input type="radio" name="gender" id="male" value="male"
+{% if student.gender == "male" %}checked{% endif %}>
+<label for="male">Male</label>
+
+<input type="radio" name="gender" id="female" value="female"
+{% if student.gender == "female" %}checked{% endif %}>
+<label for="female">Female</label>
+
+<input type="radio" name="gender" id="other" value="other"
+{% if student.gender == "other" %}checked{% endif %}>
+<label for="other">Other</label>
+
+<br><br>
+
+        <label>Email</label><br>
+        <input type="email" name="email" value="{{student.email}}"><br><br>
+
+        <label>Phone Number</label><br>
+        <input type="text" name="phone" value="{{student.phone}}"><br><br>
+
+        <label>Address</label><br>
+        <textarea name="address">{{student.address}}</textarea><br><br>
+
+        <label>Profile Photo</label><br>
+        <input type="file" name="photo"><br><br>
+        {% if student.photo %}
+        <img src="{{ student.photo.url }}" width="100" height="100"><br>
+        Current Photo<br><br>
+        {% endif %}
+        
+
+        <input type="submit" value="Update Profile">
+
+    </form>
+
+</body>
+
+</html>

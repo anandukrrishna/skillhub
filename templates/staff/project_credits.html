@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Credit Points</title>
+</head>
+
+<body>
+
+    <h2>Add Credit Points</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <table border="1">
+            <tr>
+                <td>Student Name</td>
+                <td>{{ project.studentid.name }}</td>
+            </tr>
+
+            <tr>
+                <td>Project Title</td>
+                <td>{{ project.name }}</td>
+            </tr>
+
+            <tr>
+                <td>Description</td>
+                <td>{{ project.description }}</td>
+            </tr>
+
+            <tr>
+                <td>Status</td>
+                <td>{{ project.status }}</td>
+            </tr>
+
+            <tr>
+                <td>File</td>
+                <td>
+                    {% if project.file %}
+                    <a href="{{ project.file.url }}" download>Download File</a>
+                    {% else %}
+                    No file
+                    {% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>Credit Points</td>
+                <td>
+                    {% if project.credit == "pending" %}
+                    <input type="text" name="credit" pattern="^(10|[0-9])$" title="Enter a number between 0 and 10"
+                        required>
+                    {% else %}
+                    {{ project.credit }}
+                    {% endif %}
+
+                </td>
+            </tr>
+
+            <tr>
+                {% if project.credit == "pending" %}
+                <td colspan="2" align="center">
+                    <input type="submit" value="Submit">
+                </td>
+                {% else %}
+                <td colspan="2" align="center">
+                    <input type="submit" value="Submit" disabled>
+                </td>
+                {% endif %}
+
+
+            </tr>
+        </table>
+    </form>
+
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Project</title>
+</head>
+
+<body>
+    <h2>Verify Project</h2>
+
+    <table border="1">
+        <tr>
+            <td>Student Name</td>
+            <td>{{ project.studentid.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Project Title</td>
+            <td>{{ project.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Description</td>
+            <td>{{ project.description }}</td>
+        </tr>
+
+        <tr>
+            <td>file</td>
+            <td>
+                {% if project.file %}
+                <a href="{{ project.file.url }}" download> download File</a>
+                {% else %}
+                No file
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>action</td>
+            <td>
+                {% if project.status == "Pending" %}
+                <a href="/VerifyProject/{{ project.id }}"><button>Verify</button></a>
+                <a href="/RejectProject/{{ project.id }}"><button>Reject</button></a>
+
+                {% elif project.status == "Verified" %}
+
+                <p>Project Verified</p>
+
+                {% elif project.status == "Rejected" %}
+                <p>Project Rejected</p>
+
+                {% endif %}
+            </td>
+        </tr>
+
+    </table>
+
+    <br>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Profile</title>
+</head>
+<body>
+
+    <h2>My Profile</h2>
+
+    <table border="1">
+
+        <tr>
+            <td>Photo</td>
+            <td>
+                <img src="{{ staff.photo.url }}" width="100" height="100">
+            </td>
+        </tr>
+
+        <tr>
+            <td>Name</td>
+            <td>{{ staff.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Department</td>
+            <td>{{ staff.departmentid.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Qualification</td>
+            <td>{{ staff.qualification }}</td>
+        </tr>
+
+        <tr>
+            <td>Email</td>
+            <td>{{ staff.email }}</td>
+        </tr>
+
+        <tr>
+            <td>Phone Number</td>
+            <td>{{ staff.phone }}</td>
+        </tr>
+
+        <tr>
+            <td>Address</td>
+            <td>{{ staff.address }}</td>
+        </tr>
+
+        <tr>
+            <td>Action</td>
+            <td>
+                <a href="/StaffUpdateProfile/{{staff.id}}">Edit Profile</a>
+                <a href="/StaffChangePassword">Change Password</a>
+            </td>
+        </tr>
+
+    </table>
+
+</body>
+</html>

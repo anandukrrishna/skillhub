@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+</head>
+
+<body>
+
+    <h2>Edit Company Profile</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Company Name</label><br>
+        <input type="text" name="name" value="{{company.name}}"><br><br>
+
+        <label>Email</label><br>
+        <input type="email" name="email" value="{{company.email}}"><br><br>
+
+        <label>Phone Number</label><br>
+        <input type="text" name="phone" value="{{company.phone}}"><br><br>
+
+        <label>Website</label><br>
+        <input type="url" name="website" value="{{company.website}}"><br><br>
+
+        <label>Location</label><br>
+        <input type="text" name="location" value="{{company.location}}"><br><br>
+
+        <label>Description</label><br>
+        <textarea name="description" rows="5" cols="40">{{company.description}}</textarea><br><br>
+
+        <label>Company Logo</label><br>
+        <input type="file" name="logo"><br><br>
+        {% if company.logo %}
+        <img src="{{ company.logo.url }}" width="100" height="100"><br>
+        Current Photo<br><br>
+        {% endif %}
+
+        <input type="submit" value="Update Profile">
+
+    </form>
+
+</body>
+
+</html>

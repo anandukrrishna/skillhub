@@ -1,0 +1,547 @@
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.views import View
+from .forms import *
+from .models import *
+
+# your views are here.
+
+# -----auth-----
+
+class Login(View):
+    def get(self, request):
+        return render(request, 'auth/login.html')
+    def post(self,request):
+        username=request.POST.get('username')
+        password=request.POST.get('password')
+        print(username)
+        print(password)
+        try:
+            obj = LoginTable.objects.get(username=username,password=password)
+            request.session['user_id']=obj.id
+            print(request.session['user_id'])
+
+            if obj.usertype == 'admin':
+                return HttpResponse('''<script>alert('Login Successfull');window.location='AdminHome'</script>''')
+            elif obj.usertype == 'student':
+                return HttpResponse('''<script>alert('Login Successfull');window.location='StudentHome'</script>''')
+            elif obj.usertype == 'staff':
+                return HttpResponse('''<script>alert('Login Successfull');window.location='StaffHome'</script>''')
+            elif obj.usertype == 'company':
+                return HttpResponse('''<script>alert('Login Successfull');window.location='CompanyHome'</script>''')
+            else:
+                return HttpResponse('''<script>alert('User Invalid');window.location='/'</script>''')
+        except LoginTable.DoesNotExist:
+            return HttpResponse('''<script>alert('Invalid Credentials');window.location='/'</script>''')
+        
+class Register(View):
+    def get(self, request):
+        return render(request, 'auth/register.html')
+
+# -----admin-----
+
+class AdminHome(View):
+    def get(self, request):
+        return render(request, 'administration/home.html')
+# ------------------------------------------------------------------------------------            
+class AddDepartment(View):
+    def get(self, request):
+        return render(request, 'administration/department_add.html')
+    
+    def post(self,request):
+        d=Departmentform(request.POST)
+        if d.is_valid():
+            d.save()
+            return redirect('/ManageDepartment')
+
+class ManageDepartment(View):
+    def get(self, request):
+        c=DepartmentTable.objects.all()
+        return render(request, 'administration/department_manage.html',{'department':c})
+# ------------------------------------------------------------------------------------        
+class ManageStudents(View):
+    def get(self, request):
+        c=StudentTable.objects.all()
+        return render(request, 'administration/student_manage.html',{'student':c})
+    
+class AcceptStudent(View):
+    def get(self, request,id):
+        c=StudentTable.objects.get(id=id)
+        c.loginid.usertype="student"
+        c.loginid.save()
+        return redirect('/ManageStudents')
+    
+class RejectStudent(View):
+    def get(self, request,id):
+        c=StudentTable.objects.get(id=id)
+        c.loginid.usertype="reject" 
+        c.loginid.save()
+        return redirect('/ManageStudents')
+# ------------------------------------------------------------------------------------    
+class AddStaff(View):
+    def get(self, request):
+        c=DepartmentTable.objects.all()
+        return render(request, 'administration/staff_add.html',{'department':c})
+    
+    def post(self,request):
+        d=Staffform(request.POST,request.FILES)
+        if d.is_valid():
+            reg=d.save(commit=False)
+            staff=LoginTable.objects.create(username=reg.email,password=request.POST['password'],usertype='staff')
+            reg.loginid = staff
+            reg.save()
+            return redirect('/ManageStaff')
+        
+class ManageStaff(View):
+    def get(self, request):
+        c=StaffTable.objects.all()
+        return render(request, 'administration/staff_manage.html',{'staff':c})
+        
+class EditStaff(View):
+    def get(self, request, id):
+        staff = StaffTable.objects.get(id=id)
+        department = DepartmentTable.objects.all()
+
+        return render(request, 'administration/staff_edit.html', {
+            'staff': staff,
+            'department': department
+        })
+    
+    def post(self,request,id):
+        c=StaffTable.objects.get(id=id)
+        d=Staffform(request.POST,request.FILES,instance=c)
+        if d.is_valid():
+            d.save()
+            return redirect('/ManageStaff')   
+        
+class DeleteStaff(View):
+    def get(self,request,id):
+        c=StaffTable.objects.get(id=id)
+        c.delete()
+        return redirect('/ManageStaff')
+# ------------------------------------------------------------------------------------        
+class ManageCompany(View):
+    def get(self, request):
+        c=CompanyTable.objects.all()
+        return render(request, 'administration/company_manage.html',{'company':c})
+    
+class AcceptCompany(View):
+    def get(self, request,id):
+        c=CompanyTable.objects.get(id=id)
+        c.loginid.usertype="company"
+        c.loginid.save()
+        return redirect('/ManageCompany')
+    
+class RejectCompany(View):
+    def get(self, request,id):
+        c=CompanyTable.objects.get(id=id)
+        c.loginid.usertype="reject" 
+        c.loginid.save()
+        return redirect('/ManageCompany')
+# ------------------------------------------------------------------------------------      
+class AdminViewProjects(View):
+    def get(self, request):
+        c=ProjectTable.objects.all()
+        return render(request, 'administration/project_list.html',{'project':c})
+# ------------------------------------------------------------------------------------          
+class ViewComplaints(View):
+    def get(self, request):
+        c=ComplaintTable.objects.all()
+        return render(request, 'administration/complaint_list.html',{'complaint':c})
+
+class ReplyComplaint(View):
+    def get(self, request,id):
+        c=ComplaintTable.objects.get(id=id)
+        return render(request, 'administration/complaint_reply.html')
+    def post(self,request,id):
+        d=ComplaintTable.objects.get(id=id)
+        c=Replyform(request.POST,instance=d)
+        if c.is_valid():
+            c.save()
+            return redirect('/ViewComplaints')
+
+# -----student-----
+
+class StudentRegistration(View):
+    def get(self, request):
+        c=DepartmentTable.objects.all()
+        return render(request, 'student/registration.html',{'department':c})
+    
+    def post(self,request):
+        d=Studentform(request.POST,request.FILES)
+        if d.is_valid():
+            reg=d.save(commit=False)
+            student=LoginTable.objects.create(username=reg.email,password=request.POST['password'],usertype='student')
+            reg.loginid = student
+            reg.save()
+            return redirect('/')
+# ------------------------------------------------------------------------------------ 
+class StudentHome(View):
+    def get(self, request):
+        return render(request, 'student/home.html')
+# ------------------------------------------------------------------------------------ 
+class StudentViewProfile(View):
+    def get(self, request):
+        c = StudentTable.objects.get(loginid__id=request.session['user_id'])
+        return render(request, 'student/profile_view.html', {'student': c})
+    
+class StudentUpdateProfile(View):
+    def get(self, request, id):
+        student = StudentTable.objects.get(id=id)
+        department = DepartmentTable.objects.all()
+        return render(request, 'student/profile_update.html',{
+            'student': student,
+            'department':department
+        })
+    
+    def post(self,request,id):
+        c=StudentTable.objects.get(id=id)
+        d=Studentform(request.POST,request.FILES,instance=c)
+        login_obj = LoginTable.objects.get(id=c.loginid.id)
+        if d.is_valid():
+            login_obj.username=request.POST['email']
+            login_obj.save()
+            d.save()
+            return redirect('/StudentViewProfile')
+
+class StudentChangePassword(View):
+    def get(self, request):
+        return render(request, 'student/password_change.html')
+# ------------------------------------------------------------------------------------ 
+class AddProject(View):
+    def get(self, request):
+        return render(request, 'student/project_add.html')
+    
+    def post(self,request):
+        d=Projectform(request.POST,request.FILES)
+        if d.is_valid():
+            reg=d.save(commit=False)
+            student=StudentTable.objects.get(loginid__id=request.session['user_id'])
+            reg.studentid=student
+            reg.status='Pending'
+            reg.save()
+            return redirect('/StudentManageProjects')
+
+class StudentManageProjects(View):
+    def get(self, request):
+        c=ProjectTable.objects.all()
+        return render(request, 'student/project_manage.html',{'project':c})
+    
+class DeleteProject(View):
+    def get(self,request,id):
+        c=ProjectTable.objects.get(id=id)
+        c.delete()
+        return redirect('/StudentManageProjects')   
+# ----------------------------------------------------------------------------
+
+class ViewCompanyRequests(View):
+    def get(self, request):
+
+        student = StudentTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        requests = ConferenceRequestTable.objects.filter(
+            projectid__studentid=student
+        )
+
+        return render(request, 'student/company_requests.html', {
+            'requests': requests
+        })
+    
+class AcceptConferenceRequest(View):
+    def get(self, request, id):
+        obj = ConferenceRequestTable.objects.get(id=id)
+        obj.status = "Accepted"
+        obj.save()
+        return redirect('/ViewCompanyRequests')
+    
+class StudentConferenceHistory(View):
+    def get(self, request):
+
+        student = StudentTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        requests = ConferenceRequestTable.objects.filter(
+            projectid__studentid=student
+        ).order_by('-created_date')
+
+        return render(request, 'student/conference_history.html', {
+            'requests': requests
+        })
+
+class RejectConferenceRequest(View):
+    def get(self, request, id):
+        obj = ConferenceRequestTable.objects.get(id=id)
+        obj.status = "Rejected"
+        obj.save()
+        return redirect('/ViewCompanyRequests')
+# ----------------------------------------------------------------------------
+class StudentViewFeedback(View):
+    def get(self, request):
+        c=FeedbackTable.objects.all()
+        return render(request, 'student/feedback_view.html',{'feedback':c})
+# ----------------------------------------------------------------------------
+class StudentSendComplaint(View):
+    def get(self, request):
+        student=StudentTable.objects.get(loginid__id=request.session['user_id'])
+        c = ComplaintTable.objects.filter(studentid=student)
+        return render(request, 'student/complaint_send.html',{'complaint':c})
+    
+    def post(self,request):
+            d=Complaintform(request.POST)
+            if d.is_valid():
+                reg=d.save(commit=False) 
+                student=StudentTable.objects.get(loginid__id=request.session['user_id'])
+                reg.studentid=student
+                reg.save()
+                return redirect('/StudentSendComplaint')
+
+# -----staff-----
+
+class StaffHome(View):
+    def get(self, request):
+        return render(request, 'staff/home.html')
+# ------------------------------------------------------------------------------------ 
+class StaffViewProfile(View):
+    def get(self, request):
+        c=StaffTable.objects.get(loginid__id=request.session['user_id'])
+        return render(request, 'staff/profile_view.html',{'staff':c})
+
+class StaffUpdateProfile(View):
+    def get(self, request, id):
+        staff = StaffTable.objects.get(id=id)
+        department = DepartmentTable.objects.all()
+        return render(request, 'staff/profile_update.html',{
+            'staff':staff,
+            'department':department
+        })
+    
+    def post(self,request, id):
+        c=StaffTable.objects.get(id=id)
+        d=Staffform(request.POST,request.FILES,instance=c)
+        login_obj = LoginTable.objects.get(id=c.loginid.id)
+        if d.is_valid():
+            login_obj.username=request.POST['email']
+            login_obj.save()
+            d.save()
+            return redirect('/StaffViewProfile')
+
+class StaffChangePassword(View):
+    def get(self, request):
+        return render(request, 'staff/password_change.html')
+# ------------------------------------------------------------------------------------ 
+class StaffViewStudents(View):
+    def get(self, request):
+        c=StudentTable.objects.all()
+        return render(request, 'staff/student_list.html',{'student':c})
+
+class StaffViewStudentProjects(View):
+    def get(self, request):
+        c=ProjectTable.objects.all()
+        return render(request, 'staff/project_list.html',{'project':c})
+# ----------------------------------------------------------------------------
+class VerifyStudentProject(View):
+    def get(self, request, id):
+        c = ProjectTable.objects.get(id=id)
+        return render(request, 'staff/project_verify.html',{'project':c})
+    
+class VerifyProject(View):
+    def get(self, request,id):
+        c=ProjectTable.objects.get(id=id)
+        c.status="Verified"
+        c.save()
+        # return redirect('/VerifyStudentProject') option1
+        return redirect('project_verify', id=id)
+    
+class RejectProject(View):
+    def get(self, request,id):
+        c=ProjectTable.objects.get(id=id)
+        c.status="Rejected"
+        c.save()
+        # return redirect('/VerifyStudentProject') option2
+        return redirect(f'/VerifyStudentProject/{id}')
+# ----------------------------------------------------------------------------
+class AddCreditPoints(View):
+    def get(self, request,id):
+        c = ProjectTable.objects.get(id=id)
+        return render(request, 'staff/project_credits.html',{'project':c})
+    
+    def post(self, request,id):
+        print('-----test print-----',request.POST['credit'])
+        d=ProjectTable.objects.get(id=id)
+        d.credit=request.POST['credit']   
+        d.save()
+        return redirect('project_credits',id=id)
+# ----------------------------------------------------------------------------  
+class SendProjectFeedback(View):
+    def get(self, request, id):
+        project = ProjectTable.objects.get(id=id)
+
+        feedback_obj = FeedbackTable.objects.filter(projectid__id=project.id).first()
+        if feedback_obj:
+            return render(request, 'staff/feedback_send.html',{'project':project, 'feedback_obj': feedback_obj})
+
+        else:
+            return render(request, 'staff/feedback_send.html',{'project':project,})
+
+    def post(self, request, id):
+        d = Feedbackform(request.POST)
+
+        if d.is_valid():
+            reg = d.save(commit=False)
+            project = ProjectTable.objects.get(id=id)
+            reg.staffid = StaffTable.objects.get(loginid_id=request.session['user_id'])
+            reg.projectid = project
+            reg.save()
+            return redirect(f'/SendProjectFeedback/{id}')
+        
+        
+    # -----company-----
+
+class CompanyRegistration(View):
+    def get(self, request):
+        return render(request, 'company/registration.html')
+    
+    def post(self,request):
+        d=Companyform(request.POST,request.FILES)
+        if d.is_valid():
+            reg=d.save(commit=False)
+            company=LoginTable.objects.create(username=reg.email,password=request.POST['password'],usertype='company')
+            reg.loginid = company
+            reg.save()
+            return redirect('/')
+# ----------------------------------------------------------------------------
+class CompanyHome(View):
+    def get(self, request):
+        return render(request, 'company/home.html')
+
+class CompanyViewProfile(View):
+    def get(self, request):
+        c = CompanyTable.objects.get(loginid__id=request.session['user_id'])
+        return render(request, 'company/profile_view.html',{'company':c})
+
+class CompanyUpdateProfile(View):
+    def get(self, request,id):
+        company = CompanyTable.objects.get(id=id)
+        return render(request, 'company/profile_update.html',{'company':company})
+    
+    def post(self,request,id):
+        c=CompanyTable.objects.get(id=id)
+        d=Companyform(request.POST,request.FILES,instance=c)
+        login_obj = LoginTable.objects.get(id=c.loginid.id)
+        if d.is_valid():
+            login_obj.username=request.POST['email']
+            login_obj.save()
+            d.save()
+            return redirect('/CompanyViewProfile')
+
+
+class CompanyChangePassword(View):
+    def get(self, request):
+        return render(request, 'company/password_change.html')
+    
+class Shortlist(View):
+    def post(self, request, id):
+
+        obj1 = ProjectTable.objects.get(id=id)
+        company = CompanyTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        # Check if this company has already shortlisted this project
+        obj = ShortlistTable.objects.filter(
+            companyid=company,
+            projectid=obj1
+        ).first()
+
+        if obj:
+            # Already exists, just update the status
+            obj.status = "shortlisted"
+            obj.save()
+        else:
+            # Create a new shortlist record
+            obj = ShortlistTable()
+            obj.status = "shortlisted"
+            obj.projectid = obj1
+            obj.companyid = company
+            obj.save()
+
+        return redirect('/ManageShortlist')
+
+class CompanyViewProjects(View):
+    def get(self, request):
+
+        company = CompanyTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        projects = ProjectTable.objects.filter(status='Verified')
+
+        for project in projects:
+            project.is_shortlisted = ShortlistTable.objects.filter(
+                companyid=company,
+                projectid=project,
+                status="shortlisted"
+            ).exists()
+
+        return render(request, 'company/project_list.html', {
+            'project': projects
+        })
+    
+
+class ManageShortlist(View):
+    def get(self, request):
+        c=ShortlistTable.objects.filter(companyid__loginid__id=request.session['user_id'],status="shortlisted")
+        return render(request, 'company/shortlist_manage.html',{'shortlisted':c})
+    
+class DeleteShortlist(View):
+    def get(self, request, id):
+
+        shortlist = ShortlistTable.objects.get(id=id)
+        shortlist.status = "Removed"
+        shortlist.save(update_fields=["status"])
+
+        return redirect('/ManageShortlist') 
+    
+class CompanyConferenceHistory(View):
+    def get(self, request):
+
+        company = CompanyTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        requests = ConferenceRequestTable.objects.filter(
+            companyid=company
+        ).order_by('-created_date')
+
+        return render(request, 'company/conference_history.html', {
+            'requests': requests
+        })
+
+class SendConferenceRequest(View):
+
+    def get(self, request, id):
+        project = ProjectTable.objects.get(id=id)
+        return render(request, 'company/conference_request.html', {'project': project})
+
+    def post(self, request, id):
+
+        obj = ConferenceRequestTable()
+
+        obj.companyid = CompanyTable.objects.get(
+            loginid__id=request.session['user_id']
+        )
+
+        obj.projectid = ProjectTable.objects.get(id=id)
+
+        obj.conferencename = request.POST['conference_name']
+        obj.venue = request.POST['venue']
+        obj.conference_date = request.POST['date']
+        obj.message = request.POST['message']
+        obj.status = "Pending"
+
+        obj.save()
+
+        return redirect('/ManageShortlist')

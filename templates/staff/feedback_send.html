@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Project Feedback</title>
+</head>
+
+<body>
+
+    <h2>Project Details</h2>
+
+    <table border="1">
+        <tr>
+            <td>Student Name</td>
+            <td>{{ project.studentid.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Project Title</td>
+            <td>{{ project.name }}</td>
+        </tr>
+
+        <tr>
+            <td>Description</td>
+            <td>{{ project.description }}</td>
+        </tr>
+
+        <tr>
+            <td>Status</td>
+            <td>{{ project.status }}</td>
+        </tr>
+
+        <tr>
+            <td>File</td>
+            <td>
+                {% if project.file %}
+                <a href="{{ project.file.url }}" download>Download File</a>
+                {% else %}
+                No file
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <br><br>
+
+    
+    {% if not feedback_obj %}
+    <h2>Feedback Details</h2>
+
+    <!-- Only change is here -->
+    <form method="post">
+        {% csrf_token %}
+
+        <table border="1">
+            <tr>
+                <td>Rating</td>
+                <td>
+                    <select name="rating" required>
+                        <option value="" selected disabled>Select Rating</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </td>
+            </tr>
+            
+            <tr>
+                <td>Feedback</td>
+                <td>
+                    <textarea name="feedback" rows="5" cols="40" required></textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2" align="center">
+                    <input type="submit" value="Send Feedback">
+                </td>
+            </tr>
+           
+
+        </table>
+
+    </form>
+
+    {% else %}
+        <table border="1">
+        <tr>
+            <th>Rating</th>
+            <th>Feedback</th>
+        </tr>
+
+        
+        <tr>
+            <td>{{ feedback_obj.rating }}</td>
+            <td>{{ feedback_obj.feedback }}</td>
+        </tr>
+       
+    </table>
+
+
+    {% endif %}
+
+</body>
+
+</html>

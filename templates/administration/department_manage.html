@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Department</title>
+</head>
+
+<body>
+    <h2>Manage Department</h2>
+    
+    <button><a href="/AddDepartment">add</a></button>
+
+    <table border="1">
+
+        <tr>
+            <th>Department Name</th>
+        </tr>
+        {% for i in department %}
+        <tr>
+            <td>{{i.name}}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Project</title>
+</head>
+<body>
+    <h2>Add Project</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Project name</label><br>
+        <input type="text" name="name"><br><br>
+
+        <label>Project Description</label><br>
+        <textarea name="description" rows="5" cols="40"></textarea><br><br>
+
+        <label>Project Document</label><br>
+        <input type="file" name="file"><br><br>
+
+        <input type="submit" value="Submit">
+
+    </form>
+</body>
+</html>

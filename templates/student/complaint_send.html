@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaints & Replies</title>
+</head>
+
+<body>
+    <h2>Send Complaint</h2>
+
+   <form method="post">
+
+        {% csrf_token %}
+
+        <label>Complaint</label><br>
+        <textarea name="complaint" rows="5" cols="40"></textarea><br><br>
+
+        <input type="submit" value="Send Complaint">
+    </form>
+
+    <hr>
+
+    <h2>Complaint History & Replies</h2>
+
+    <table border="1">
+        <tr>
+            <th>Sl No</th>
+            <th>Complaint</th>
+            <th>Date</th>
+            <th>Reply</th>
+        </tr>
+
+        {% for i in complaint %}
+
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.complaint }}</td>
+            <td>{{ i.date }}</td>
+             <td> {% if i.reply %}
+                {{i.reply}}
+                {% else %}
+                Pending
+                {% endif %}
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+
+</html>

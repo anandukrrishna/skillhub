@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Company Requests</title>
+</head>
+
+<body>
+
+    <h2>View Company Requests</h2>
+
+    <button><a href="/StudentConferenceHistory">Conference History</a></button>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Sl No</th>
+            <th>Company Name</th>
+            <th>Conference Name</th>
+            <th>Email</th>
+            <th>Venue</th>
+            <th>Conference Date</th>
+            <th>Your Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for i in requests %}
+
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.companyid.name }}</td>
+            <td>{{ i.conferencename }}</td>
+            <td>{{ i.companyid.email }}</td>
+            <td>{{ i.venue }}</td>
+            <td>{{ i.conference_date }}</td>
+            <td>{{ i.status }}</td>
+            <td>
+                {% if i.status == "Pending" %}
+                <a href="/AcceptConferenceRequest/{{ i.id }}">Accept</a>
+                <a href="/RejectConferenceRequest/{{ i.id }}">Reject</a>
+
+                {% elif i.status == "Accepted" %}
+                <a href="/RejectConferenceRequest/{{ i.id }}">Reject</a>
+
+                {% elif i.status == "Rejected" %}
+                <a href="/AcceptConferenceRequest/{{ i.id }}">Accept</a>
+                {% endif %}
+            </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="7" align="center">No conference requests found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+
+</html>

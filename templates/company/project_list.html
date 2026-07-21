@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Projects</title>
+</head>
+
+<body>
+
+    <h2>View Projects</h2>
+
+    <button><a href="/ManageShortlist">Manage Shortlist</a></button>
+
+    <table border="1">
+        <tr>
+            <th>Sl No</th>
+            <th>Student Name</th>
+            <th>Department</th>
+            <th>Project Title</th>
+            <th>Credit Points</th>
+            <th>Action</th>
+        </tr>
+        {% for i in project %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.studentid.name }}</td>
+            <td>{{ i.studentid.departmentid.name }}</td>
+            <td>{{ i.name }}</td>
+            <td>{{ i.credit }}</td>
+
+            <td>
+                {% if i.is_shortlisted %}
+                Shortlisted
+                {% else %}
+                <form action="/Shortlist/{{ i.id }}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Shortlist</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+
+</body>
+
+</html>

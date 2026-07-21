@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reply Complaint</title>
+</head>
+
+<body>
+    <h2>Reply Complaint</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Reply</label><br>
+    <textarea rows="5" cols="40" name="reply"></textarea><br><br>
+
+    <input type="submit" value="Send Reply">
+</form>
+</body>
+
+</html>

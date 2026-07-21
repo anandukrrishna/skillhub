@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+</head>
+<body>
+
+    <h2>My Profile</h2>
+
+    <ul style="list-style: none; padding: 0;">
+
+        <li>
+            <strong>Photo:</strong><br>
+            <img src="{{ student.photo.url }}" width="100" height="100">
+        </li>
+        <br>
+
+        <li><strong>Name:</strong> {{ student.name }}</li>
+        <br>
+
+        <li><strong>Department:</strong> {{ student.departmentid.name }}</li>
+        <br>
+
+        <li><strong>Date of Birth:</strong> {{ student.dob }}</li>
+        <br>
+
+        <li><strong>Gender:</strong> {{ student.gender }}</li>
+        <br>
+
+        <li><strong>Email:</strong> {{ student.email }}</li>
+        <br>
+
+        <li><strong>Phone Number:</strong> {{ student.phone }}</li>
+        <br>
+
+        <li><strong>Address:</strong> {{ student.address }}</li>
+        <br>
+
+        <li><strong>Username:</strong> {{ student.loginid.username }}</li>
+        <br>
+
+        <li>
+            <strong>Action:</strong>
+            <a href="/StudentUpdateProfile/{{student.id}}">Edit Profile</a> |
+            <a href="/StudentChangePassword">Change Password</a>
+        </li>
+
+    </ul>
+
+</body>
+</html>

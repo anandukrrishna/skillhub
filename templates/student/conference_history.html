@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference History</title>
+</head>
+<body>
+
+    <h2>Conference History</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Sl No</th>
+            <th>Project</th>
+            <th>Company Name</th>
+            <th>Conference Name</th>
+            <th>Conference Date</th>
+            <th>Venue</th>
+            <th>Status</th>
+            <th>Message</th>
+            <th>Email</th>
+            <th>Request Sent On</th>
+        </tr>
+
+        {% for i in requests %}
+
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.projectid.name }}</td>
+            <td>{{ i.companyid.name }}</td>
+            <td>{{ i.conferencename }}</td>
+            <td>{{ i.conference_date }}</td>
+            <td>{{ i.venue }}</td>
+            <td>{{ i.status }}</td>
+
+            <td title="{{ i.message }}">
+                {{ i.message|truncatechars:30 }}
+            </td>
+
+            <td>{{ i.companyid.email }}</td>
+            <td>{{ i.created_date }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="10" align="center">
+                No conference history found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

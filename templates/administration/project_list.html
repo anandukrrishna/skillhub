@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Projects</title>
+</head>
+
+<body>
+    <h2>View Projects</h2>
+
+    <table border="1">
+        <tr>
+            <th>Sl No</th>
+            <th>Project Title</th>
+            <th>Student Name</th>
+            <th>Department</th>
+            <th>Description</th>
+            <th>Submitted Date</th>
+            <th>Project File</th>
+        </tr>
+
+{% for i in project %}
+
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.name }}</td>
+            <td>{{ i.studentid.name }}</td>
+            <td>{{ i.studentid.departmentid.name}}</td>
+            <td>{{ i.description }}</td>
+            <td>{{ i.date }}</td>
+            <td>
+                 {% if i.file %}
+                <a href="{{ i.file.url }}">View File</a>
+                {% else %}
+                No file
+                {% endif %}
+            </td>
+        </tr>
+{% endfor %}
+    </table>
+
+</body>
+
+</html>
