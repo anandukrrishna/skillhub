@@ -85,6 +85,7 @@
         .field-optional { font-weight: 400; color: var(--ink-faint); }
 
         .field input[type="text"],
+        .field input[type="email"],
         .field input[type="password"],
         .field textarea {
             font-family: var(--font-body); font-size: 13.5px; padding: 9px 11px;
@@ -94,6 +95,16 @@
         }
         .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
         .field textarea { resize: none; min-height: 62px; }
+
+        /* ---- field error message (custom widgets: department) ---- */
+        .field-error-msg {
+            display: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--danger);
+            margin-top: 1px;
+        }
+        .field-error-msg.show { display: block; }
 
         /* ---- password input with toggle ---- */
         .pw-wrap { position: relative; }
@@ -116,6 +127,7 @@
         }
         .cd-btn.filled { color: var(--ink); }
         .cd-btn.open { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); color: var(--ink); }
+        .cd-btn.is-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(178, 58, 58, 0.12); }
         .cd-btn svg { flex-shrink: 0; transition: transform 0.2s ease; color: var(--ink-faint); }
         .cd-btn.open svg { transform: rotate(180deg); }
         .cd-list {
@@ -206,7 +218,7 @@
         <p class="sub">Create a new staff account and assign it to a department.</p>
 
         <div class="card">
-            <form method="post" enctype="multipart/form-data" id="add-form">
+            <form method="post" enctype="multipart/form-data" id="add-form" novalidate>
                 {% csrf_token %}
                 <div class="edit-grid">
 
@@ -231,7 +243,7 @@
 
                             <div class="field">
                                 <label for="f-name">Staff Name</label>
-                                <input type="text" id="f-name" name="name" placeholder="e.g. Anandukrishna" required>
+                                <input type="text" id="f-name" name="name" placeholder="e.g. Anandukrishna" required minlength="3" maxlength="25" pattern="[A-Z a-z.]{3,25}" title="Name should be 3-25 characters long and can contain letters, spaces, and periods.">
                             </div>
 
                             <div class="field">
@@ -249,28 +261,29 @@
                                         {% endfor %}
                                     </div>
                                 </div>
-                                <input type="hidden" name="departmentid" id="dept-hidden" value="">
+                                <input type="hidden" name="departmentid" id="dept-hidden" value="" required>
+                                <span class="field-error-msg" id="dept-error">Please select a department.</span>
                             </div>
 
                             <div class="field">
                                 <label for="f-qual">Qualification</label>
-                                <input type="text" id="f-qual" name="qualification" placeholder="e.g. B.tech">
+                                <input type="text" id="f-qual" name="qualification" placeholder="e.g. B.tech" required maxlength="100">
                             </div>
 
                             <div class="field">
                                 <label for="f-email">Email</label>
-                                <input type="text" id="f-email" name="email" placeholder="name@example.com" required>
+                                <input type="email" id="f-email" name="email" placeholder="name@example.com" required>
                             </div>
 
                             <div class="field">
-                                <label for="f-phone">Phone number</label>
-                                <input type="text" id="f-phone" name="phone" placeholder="e.g. 9876543210">
+                                <label for="f-phone">Phone number </label>
+                                <input type="text" id="f-phone" name="phone" placeholder="e.g. 9876543210" required pattern="[6789][0-9]{9}" title="Phone number should be 10 digits long and start with 6, 7, 8, or 9.">
                             </div>
 
                             <div class="field">
                                 <label for="f-password">Password</label>
                                 <div class="pw-wrap">
-                                    <input type="password" id="f-password" name="password" placeholder="Set a login password" required>
+                                    <input type="password" id="f-password" name="password" placeholder="Set a login password" required pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}" title="Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.">
                                     <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password">
                                         <svg id="pw-eye" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                     </button>
@@ -278,8 +291,8 @@
                             </div>
 
                             <div class="field field--full">
-                                <label for="f-address">Address</label>
-                                <textarea id="f-address" name="address" placeholder="Street, city, state"></textarea>
+                                <label for="f-address">Address <span class="field-optional">(optional)</span></label>
+                                <textarea id="f-address" name="address" placeholder="Street, city, state" maxlength="100"></textarea>
                             </div>
 
                         </div>
@@ -370,17 +383,47 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openDropdown) closeDropdown(openDropdown); });
 
         var deptHidden = document.getElementById('dept-hidden');
-        initDropdown('cd-dept', 'cd-dept-btn', 'cd-dept-list', 'cd-dept-lbl', function (val) { deptHidden.value = val; });
+        var deptBtn = document.getElementById('cd-dept-btn');
+        var deptError = document.getElementById('dept-error');
+        initDropdown('cd-dept', 'cd-dept-btn', 'cd-dept-list', 'cd-dept-lbl', function (val) {
+            deptHidden.value = val;
+            deptBtn.classList.remove('is-invalid');
+            deptError.classList.remove('show');
+        });
 
         // submit
         document.getElementById('add-form').addEventListener('submit', function (e) {
+            var ok = true;
+            var firstInvalid = null;
+
+            // custom department widget: hidden inputs are skipped by the
+            // browser's constraint validation, so "required" alone does
+            // nothing for it — validate manually
             if (!deptHidden.value) {
+                deptBtn.classList.add('is-invalid');
+                deptError.classList.add('show');
+                ok = false;
+                firstInvalid = firstInvalid || deptBtn;
+            } else {
+                deptBtn.classList.remove('is-invalid');
+                deptError.classList.remove('show');
+            }
+
+            // native fields (name, email, phone, password)
+            if (!this.checkValidity()) {
+                ok = false;
+                firstInvalid = firstInvalid || this.querySelector(':invalid');
+            }
+
+            if (!ok) {
                 e.preventDefault();
-                var btn = document.getElementById('cd-dept-btn');
-                btn.style.borderColor = 'var(--danger)';
-                btn.focus();
+                if (firstInvalid) firstInvalid.focus();
+                if (typeof this.reportValidity === 'function') {
+                    this.reportValidity();
+                }
                 return;
             }
+
             var btn = document.getElementById('submit-btn');
             btn.classList.add('loading');
             btn.disabled = true;

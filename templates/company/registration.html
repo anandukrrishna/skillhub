@@ -146,6 +146,23 @@
             margin-top: -1px;
         }
 
+        /* ---------- file picker error state (logo isn't a native text
+           input, so it needs its own visible error, same pattern used
+           on the student registration page) ---------- */
+        .field-error-msg {
+            display: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--danger);
+            margin-top: 1px;
+        }
+        .field-error-msg.show { display: block; }
+
+        .file-picker.is-invalid {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(178, 58, 58, 0.12);
+        }
+
         .password-wrap { position: relative; }
         .password-wrap input { padding-right: 38px; }
         .toggle-visibility {
@@ -174,6 +191,7 @@
             border: 1px solid var(--line-strong);
             border-radius: var(--radius);
             padding: 6px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .file-picker input[type="file"] { display: none; }
         .file-picker-btn {
@@ -297,13 +315,13 @@
         <p class="sub">Discover student projects and connect with talent.</p>
 
         <div class="card">
-            <form method="post" enctype="multipart/form-data" id="reg-form">
+            <form method="post" enctype="multipart/form-data" id="reg-form" novalidate>
                 {% csrf_token %}
                 <div class="form-grid">
 
                     <div class="field">
                         <label for="f-name">Company name</label>
-                        <input type="text" id="f-name" name="name" required>
+                        <input type="text" id="f-name" name="name" required minlength="2" maxlength="100" pattern="[A-Za-z0-9&amp;.,'\-\s]{2,100}" title="Company name should be 2-100 characters long.">
                     </div>
 
                     <div class="field">
@@ -313,38 +331,39 @@
 
                     <div class="field">
                         <label for="f-phone">Phone number</label>
-                        <input type="text" id="f-phone" name="phone" required>
+                        <input type="text" id="f-phone" name="phone" required pattern="[6789][0-9]{9}" title="Phone number should be 10 digits long and start with 6, 7, 8, or 9.">
                     </div>
 
                     <div class="field">
                         <label for="f-website">Website</label>
-                        <input type="url" id="f-website" name="website" placeholder="https://">
+                        <input type="url" id="f-website" name="website" placeholder="https://" pattern="https?://.+" title="Enter a full URL starting with http:// or https://">
                     </div>
 
                     <div class="field field--full">
                         <label for="f-location">Location</label>
-                        <input type="text" id="f-location" name="location" required>
+                        <input type="text" id="f-location" name="location" required minlength="2" maxlength="100">
                     </div>
 
                     <div class="field field--full">
                         <label for="f-description">Company description</label>
-                        <textarea id="f-description" name="description" rows="4"></textarea>
+                        <textarea id="f-description" name="description" rows="4" maxlength="100"></textarea>
                     </div>
 
                     <div class="field">
                         <label>Company logo</label>
-                        <div class="file-picker">
+                        <div class="file-picker" id="logo-picker">
                             <label class="file-picker-btn" for="f-logo">Choose file</label>
                             <img class="thumb" id="logo-preview" alt="">
                             <span class="file-picker-name" id="file-name">No file chosen</span>
-                            <input type="file" id="f-logo" name="logo" accept="image/*">
+                            <input type="file" id="f-logo" name="logo" accept="image/*" required>
                         </div>
+                        <span class="field-error-msg" id="logo-error">Please choose a logo image.</span>
                     </div>
 
                     <div class="field">
                         <label for="f-password">Password</label>
                         <div class="password-wrap">
-                            <input type="password" id="f-password" name="password" required>
+                            <input type="password" id="f-password" name="password" required pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&amp;])[A-Za-z\d@$!%*?&amp;]{8,}" title="Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.">
                             <button type="button" class="toggle-visibility" id="toggle-password" aria-label="Show password">
                                 <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             </button>
@@ -377,7 +396,11 @@
             eyeIcon.innerHTML = isPassword ? eyeOff : eyeOn;
         });
 
-        document.getElementById('f-logo').addEventListener('change', function (e) {
+        var logoInput = document.getElementById('f-logo');
+        var logoPicker = document.getElementById('logo-picker');
+        var logoError = document.getElementById('logo-error');
+
+        logoInput.addEventListener('change', function (e) {
             var file = e.target.files[0];
             var preview = document.getElementById('logo-preview');
             var nameEl = document.getElementById('file-name');
@@ -389,6 +412,8 @@
             }
             nameEl.textContent = file.name;
             nameEl.classList.add('chosen');
+            logoPicker.classList.remove('is-invalid');
+            logoError.classList.remove('show');
             var reader = new FileReader();
             reader.onload = function (ev) {
                 preview.src = ev.target.result;
@@ -397,7 +422,41 @@
             reader.readAsDataURL(file);
         });
 
-        document.getElementById('reg-form').addEventListener('submit', function () {
+        /* ---------------------------------------------------------------
+           submit: run native validation for the ordinary text inputs,
+           plus a manual check for the logo file picker (it's a styled
+           wrapper around the real input, so its own invalid state needs
+           to be shown explicitly rather than relying on the native
+           tooltip, which anchors to the hidden file input)
+        ---------------------------------------------------------------- */
+        document.getElementById('reg-form').addEventListener('submit', function (e) {
+            var ok = true;
+            var firstInvalid = null;
+
+            if (!logoInput.files || logoInput.files.length === 0) {
+                logoPicker.classList.add('is-invalid');
+                logoError.classList.add('show');
+                ok = false;
+                firstInvalid = firstInvalid || logoInput;
+            } else {
+                logoPicker.classList.remove('is-invalid');
+                logoError.classList.remove('show');
+            }
+
+            if (!this.checkValidity()) {
+                ok = false;
+                firstInvalid = firstInvalid || this.querySelector(':invalid');
+            }
+
+            if (!ok) {
+                e.preventDefault();
+                if (firstInvalid) firstInvalid.focus();
+                if (typeof this.reportValidity === 'function') {
+                    this.reportValidity();
+                }
+                return;
+            }
+
             var btn = document.getElementById('submit-btn');
             btn.classList.add('is-loading');
             btn.disabled = true;

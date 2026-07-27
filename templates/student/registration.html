@@ -66,13 +66,6 @@
             flex-shrink: 0;
             display: block;
         }
-        /* .brand .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--accent);
-            display: inline-block;
-        } */
 
         .eyebrow {
             font-family: var(--font-mono);
@@ -146,6 +139,16 @@
 
         .field textarea { resize: none; min-height: 44px; }
 
+        /* ---------- field error message (for custom widgets: department, dob) ---------- */
+        .field-error-msg {
+            display: none;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--danger);
+            margin-top: 1px;
+        }
+        .field-error-msg.show { display: block; }
+
         /* ---------- shared "fake select" trigger, used by department + date ---------- */
         .fake-select { position: relative; }
         .fake-select-trigger {
@@ -175,7 +178,12 @@
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
-        .fake-select-trigger.is-invalid { border-color: var(--danger); }
+        .fake-select-trigger.is-invalid {
+            border-color: var(--danger);
+        }
+        .fake-select-trigger.is-invalid:not(.is-open) {
+            box-shadow: 0 0 0 3px rgba(178, 58, 58, 0.12);
+        }
 
         .fake-select-panel {
             position: absolute;
@@ -481,13 +489,13 @@
         <p class="sub">Submit projects, get verified, and get discovered.</p>
 
         <div class="card">
-            <form method="post" enctype="multipart/form-data" id="reg-form">
+            <form method="post" enctype="multipart/form-data" id="reg-form" novalidate>
                 {% csrf_token %}
                 <div class="form-grid">
 
                     <div class="field">
                         <label for="f-name">Name</label>
-                        <input type="text" id="f-name" name="name" required>
+                        <input type="text" id="f-name" name="name" required pattern="[A-Z a-z.]{3,25}" title="Name should be 3-25 characters long and can contain letters, spaces, and periods.">
                     </div>
 
                     <div class="field">
@@ -505,7 +513,8 @@
                                 {% endfor %}
                             </div>
                         </div>
-                        <input type="hidden" name="departmentid" id="dept-value">
+                        <input type="hidden" name="departmentid" id="dept-value" required>
+                        <span class="field-error-msg" id="dept-error">Please select a department.</span>
                     </div>
 
                     <div class="field">
@@ -540,12 +549,13 @@
                             </div>
                         </div>
                         <input type="hidden" name="dob" id="dob-value" required>
+                        <span class="field-error-msg" id="dob-error">Please select your date of birth.</span>
                     </div>
 
                     <div class="field">
                         <label>Gender</label>
                         <div class="field-radio-group">
-                            <label><input type="radio" name="gender" value="Male" required> Male</label>
+                            <label><input type="radio" name="gender" value="Male" required checked> Male</label>
                             <label><input type="radio" name="gender" value="Female"> Female</label>
                             <label><input type="radio" name="gender" value="other"> Other</label>
                         </div>
@@ -558,12 +568,12 @@
 
                     <div class="field">
                         <label for="f-phone">Phone number</label>
-                        <input type="text" id="f-phone" name="phone" required>
+                        <input type="text" id="f-phone" name="phone" required pattern="[6789][0-9]{9}" title="Phone number should be 10 digits long and start with 6, 7, 8, or 9.">
                     </div>
 
                     <div class="field field--full">
                         <label for="f-address">Address</label>
-                        <textarea id="f-address" name="address"></textarea>
+                        <textarea id="f-address" name="address" required ></textarea>
                     </div>
 
                     <div class="field">
@@ -572,14 +582,14 @@
                             <label class="file-picker-btn" for="f-photo">Choose photo</label>
                             <img class="thumb" id="photo-preview" alt="">
                             <span class="file-picker-name" id="file-name">No file chosen</span>
-                            <input type="file" id="f-photo" name="photo" accept="image/*">
+                            <input type="file" id="f-photo" name="photo" accept="image/*" required>
                         </div>
                     </div>
 
                     <div class="field">
                         <label for="f-password">Password</label>
                         <div class="password-wrap">
-                            <input type="password" id="f-password" name="password" required>
+                            <input type="password" id="f-password" name="password" required pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}" title="Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.">
                             <button type="button" class="toggle-visibility" id="toggle-password" aria-label="Show password">
                                 <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             </button>
@@ -649,6 +659,7 @@
         var deptOptions = document.getElementById('dept-options');
         var deptText = document.getElementById('dept-trigger-text');
         var deptValue = document.getElementById('dept-value');
+        var deptError = document.getElementById('dept-error');
 
         function closeDept() {
             deptOptions.style.display = 'none';
@@ -677,6 +688,7 @@
                 deptValue.value = opt.getAttribute('data-value');
                 deptTrigger.classList.add('has-value');
                 deptTrigger.classList.remove('is-invalid');
+                deptError.classList.remove('show');
                 closeDept();
             });
         });
@@ -690,6 +702,7 @@
         var dobPanel = document.getElementById('dob-panel');
         var dobText = document.getElementById('dob-trigger-text');
         var dobValue = document.getElementById('dob-value');
+        var dobError = document.getElementById('dob-error');
 
         var calLabel = document.getElementById('cal-label');
         var calGrid = document.getElementById('cal-grid');
@@ -722,6 +735,15 @@
         }
         function formatValue(d) {
             return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        }
+
+        function selectDobDate(d) {
+            selectedDate = d;
+            dobValue.value = formatValue(selectedDate);
+            dobText.textContent = formatDisplay(selectedDate);
+            dobTrigger.classList.add('has-value');
+            dobTrigger.classList.remove('is-invalid');
+            dobError.classList.remove('show');
         }
 
         function renderDays() {
@@ -758,11 +780,7 @@
 
             calGrid.querySelectorAll('.cal-day:not(:disabled)').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    selectedDate = new Date(year, month, parseInt(btn.getAttribute('data-day'), 10));
-                    dobValue.value = formatValue(selectedDate);
-                    dobText.textContent = formatDisplay(selectedDate);
-                    dobTrigger.classList.add('has-value');
-                    dobTrigger.classList.remove('is-invalid');
+                    selectDobDate(new Date(year, month, parseInt(btn.getAttribute('data-day'), 10)));
                     closeDob();
                 });
             });
@@ -834,11 +852,7 @@
         });
 
         calToday.addEventListener('click', function () {
-            selectedDate = new Date(today);
-            dobValue.value = formatValue(selectedDate);
-            dobText.textContent = formatDisplay(selectedDate);
-            dobTrigger.classList.add('has-value');
-            dobTrigger.classList.remove('is-invalid');
+            selectDobDate(new Date(today));
             cursor = new Date(today.getFullYear(), today.getMonth(), 1);
             view = 'days';
             closeDob();
@@ -870,21 +884,54 @@
             if (e.key === 'Escape') { closeDept(); closeDob(); }
         });
 
+        /* ---------------------------------------------------------------
+           submit: run native validation for normal fields, plus manual
+           validation for the department + dob custom widgets (hidden
+           inputs are skipped by the browser's constraint validation,
+           so "required" alone does nothing for them)
+        ---------------------------------------------------------------- */
         document.getElementById('reg-form').addEventListener('submit', function (e) {
             var ok = true;
+            var firstInvalid = null;
+
+            // custom widgets first, so their errors are visible even if
+            // a native field also fails
             if (!deptValue.value) {
                 deptTrigger.classList.add('is-invalid');
+                deptError.classList.add('show');
                 ok = false;
+                firstInvalid = firstInvalid || deptTrigger;
+            } else {
+                deptTrigger.classList.remove('is-invalid');
+                deptError.classList.remove('show');
             }
+
             if (!dobValue.value) {
                 dobTrigger.classList.add('is-invalid');
+                dobError.classList.add('show');
                 ok = false;
+                firstInvalid = firstInvalid || dobTrigger;
+            } else {
+                dobTrigger.classList.remove('is-invalid');
+                dobError.classList.remove('show');
             }
+
+            // native fields (name, email, phone, address, photo, password, gender)
+            if (!this.checkValidity()) {
+                ok = false;
+                firstInvalid = firstInvalid || this.querySelector(':invalid');
+            }
+
             if (!ok) {
                 e.preventDefault();
-                (deptValue.value ? dobTrigger : deptTrigger).focus();
+                if (firstInvalid) firstInvalid.focus();
+                if (typeof this.reportValidity === 'function') {
+                    // let the browser surface native field errors too
+                    this.reportValidity();
+                }
                 return;
             }
+
             var btn = document.getElementById('submit-btn');
             btn.classList.add('is-loading');
             btn.disabled = true;
