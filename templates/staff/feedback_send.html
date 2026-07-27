@@ -1,110 +1,647 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Send Project Feedback</title>
-</head>
+    <title>Send Project Feedback — SkillHub</title>
 
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-hover: #32407F;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --danger: #B23A3A;
+            --danger-soft: #FBEFEF;
+            --success: #2E7D4F;
+            --success-soft: #E8F3EC;
+            --warning: #9A6A16;
+            --warning-soft: #FBF1E1;
+            --star: #D79A1E;
+            --star-track: #DEE1E8;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 14px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .role-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 8px;
+            border-radius: 100px;
+        }
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 6px 11px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .logout-btn:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); text-decoration: none; }
+
+        /* ---------- page: single-screen console ---------- */
+        .page {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 22px 24px 32px;
+        }
+
+        .page-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-soft);
+        }
+        .back-link:hover { color: var(--accent); text-decoration: none; }
+
+        .page-heading h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 19px;
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+        .page-heading p {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            margin: 2px 0 0;
+        }
+
+        /* ---------- console card ---------- */
+        .console {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            overflow: hidden;
+        }
+
+        /* header strip: photo, name, project, status */
+        .console-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--line);
+            background: var(--accent-soft);
+            flex-wrap: wrap;
+        }
+
+        .student-photo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid var(--surface);
+            box-shadow: 0 1px 4px rgba(27,29,34,0.12);
+        }
+        .student-photo-fallback {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #fff;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid var(--surface);
+            box-shadow: 0 1px 4px rgba(27,29,34,0.12);
+        }
+
+        .header-id { flex: 1; min-width: 200px; }
+
+        .header-name-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .header-name {
+            font-weight: 600;
+            font-size: 14.5px;
+            color: var(--ink);
+        }
+        .header-dept {
+            font-size: 12px;
+            color: var(--ink-soft);
+        }
+        .header-project {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15.5px;
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 3px 9px;
+            border-radius: 100px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .status-badge.is-pending { color: var(--warning); background: var(--warning-soft); }
+        .status-badge.is-verified { color: var(--success); background: var(--success-soft); }
+        .status-badge.is-rejected { color: var(--danger); background: var(--danger-soft); }
+
+        .header-extra {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 6px 11px;
+            border-radius: 100px;
+            transition: border-color 0.15s ease;
+        }
+        .file-chip:hover { border-color: var(--accent); text-decoration: none; }
+        .no-file-chip {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            font-style: italic;
+        }
+
+        /* description block */
+        .desc-block {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+        .desc-block .desc-label {
+            display: block;
+            font-weight: 600;
+            color: var(--ink-faint);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 10.5px;
+            margin-bottom: 6px;
+        }
+        .desc-block .desc-text {
+            font-size: 13.5px;
+            color: var(--ink-soft);
+            line-height: 1.55;
+        }
+        .desc-block .desc-text.is-empty { font-style: italic; color: var(--ink-faint); }
+
+        /* ---------- body: form / sent ---------- */
+        .console-body {
+            padding: 24px;
+        }
+
+        form { display: flex; flex-direction: column; flex: 1; }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .rating-picker {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            gap: 2px;
+        }
+        .rating-picker input {
+            position: absolute;
+            width: 0; height: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .rating-picker label {
+            cursor: pointer;
+            font-size: 26px;
+            line-height: 1;
+            color: var(--star-track);
+            transition: color 0.1s ease, transform 0.1s ease;
+            user-select: none;
+        }
+        .rating-picker label:hover { transform: scale(1.12); }
+        .rating-picker input:checked ~ label,
+        .rating-picker label:hover,
+        .rating-picker label:hover ~ label { color: var(--star); }
+        .rating-picker input:focus-visible + label {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .rating-caption {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-faint);
+            min-width: 90px;
+        }
+
+        .textarea-wrap { margin-bottom: 20px; }
+
+        .feedback-textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 100px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            resize: none;
+            line-height: 1.5;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .feedback-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            outline: none;
+        }
+        .char-count {
+            text-align: right;
+            font-size: 10.5px;
+            color: var(--ink-faint);
+            margin-top: 4px;
+        }
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            font-family: var(--font-body);
+        }
+        .btn-submit { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-submit:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+        /* ---------- sent state ---------- */
+        .sent-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .sent-score-row { display: flex; align-items: center; gap: 12px; }
+        .sent-score {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--ink);
+        }
+        .sent-score span { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--ink-faint); }
+        .stars-static { display: inline-flex; gap: 2px; }
+        .stars-static svg { flex-shrink: 0; }
+        .stars-static .is-filled { color: var(--star); fill: var(--star); }
+        .stars-static .is-empty { color: var(--star-track); fill: none; }
+
+        .sent-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--success);
+            background: var(--success-soft);
+            padding: 4px 10px;
+            border-radius: 100px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .feedback-quote {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin: 0 0 12px;
+        }
+
+        .sent-meta {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 620px) {
+            .page { padding: 14px 14px 18px; }
+            .topbar { padding: 10px 16px; }
+            .console-header { padding: 14px 16px; }
+            .desc-block { padding: 14px 16px; }
+            .console-body { padding: 16px; }
+            .header-project { font-size: 14.5px; }
+            .rating-row { gap: 10px; }
+            .rating-picker label { font-size: 24px; }
+            .form-footer { justify-content: stretch; }
+            .btn { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+    </style>
+</head>
 <body>
 
-    <h2>Project Details</h2>
+    <div class="topbar">
+        <div class="brand">
+            <svg width="22" height="22" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
+        <div class="topbar-right">
+            <span class="role-badge">Staff</span>
+            <a href="/" class="logout-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </a>
+        </div>
+    </div>
 
-    <table border="1">
-        <tr>
-            <td>Student Name</td>
-            <td>{{ project.studentid.name }}</td>
-        </tr>
+    <div class="page">
 
-        <tr>
-            <td>Project Title</td>
-            <td>{{ project.name }}</td>
-        </tr>
+        <div class="page-top">
+            <div>
+                <a href="/StaffViewStudentProjects" class="back-link">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Back to Projects
+                </a>
+                <div class="page-heading" style="margin-top:6px;">
+                    <h1>Send Project Feedback</h1>
+                    <p>Share a rating and written feedback with the student.</p>
+                </div>
+            </div>
+        </div>
 
-        <tr>
-            <td>Description</td>
-            <td>{{ project.description }}</td>
-        </tr>
+        <div class="console">
 
-        <tr>
-            <td>Status</td>
-            <td>{{ project.status }}</td>
-        </tr>
-
-        <tr>
-            <td>File</td>
-            <td>
-                {% if project.file %}
-                <a href="{{ project.file.url }}" download>Download File</a>
+            <!-- header strip: photo + student + project + status -->
+            <div class="console-header">
+                {% if project.studentid.photo %}
+                <img class="student-photo" src="{{ project.studentid.photo.url }}" alt="{{ project.studentid.name }}">
                 {% else %}
-                No file
+                <div class="student-photo-fallback">{{ project.studentid.name|slice:":1" }}</div>
                 {% endif %}
-            </td>
-        </tr>
-    </table>
 
-    <br><br>
+                <div class="header-id">
+                    <div class="header-name-row">
+                        <span class="header-name">{{ project.studentid.name }}</span>
+                        <span class="header-dept">{{ project.studentid.departmentid.name }}</span>
+                    </div>
+                    <div class="header-project">{{ project.name }}</div>
+                </div>
 
-    
-    {% if not feedback_obj %}
-    <h2>Feedback Details</h2>
+                <div class="header-extra">
+                    {% if project.status == "Verified" %}
+                    <span class="status-badge is-verified">Verified</span>
+                    {% elif project.status == "Rejected" %}
+                    <span class="status-badge is-rejected">Rejected</span>
+                    {% else %}
+                    <span class="status-badge is-pending">{{ project.status|default:"Pending" }}</span>
+                    {% endif %}
 
-    <!-- Only change is here -->
-    <form method="post">
-        {% csrf_token %}
+                    {% if project.file %}
+                    <a href="{{ project.file.url }}" download class="file-chip">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        File
+                    </a>
+                    {% else %}
+                    <span class="no-file-chip">No file</span>
+                    {% endif %}
+                </div>
+            </div>
 
-        <table border="1">
-            <tr>
-                <td>Rating</td>
-                <td>
-                    <select name="rating" required>
-                        <option value="" selected disabled>Select Rating</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                    </select>
-                </td>
-            </tr>
-            
-            <tr>
-                <td>Feedback</td>
-                <td>
-                    <textarea name="feedback" rows="5" cols="40" required></textarea>
-                </td>
-            </tr>
+            <!-- description, stacked -->
+            <div class="desc-block">
+                <span class="desc-label">Description</span>
+                <div class="desc-text {% if not project.description %}is-empty{% endif %}">
+                    {{ project.description|default:"No description provided." }}
+                </div>
+            </div>
 
-            <tr>
-                <td colspan="2" align="center">
-                    <input type="submit" value="Send Feedback">
-                </td>
-            </tr>
-           
+            <!-- body: form or sent -->
+            <div class="console-body">
 
-        </table>
+                {% if not feedback_obj %}
+                <form method="post">
+                    {% csrf_token %}
 
-    </form>
+                    <div class="rating-row">
+                        <span class="form-label">Rating</span>
+                        <div class="rating-picker" id="rating-picker">
+                            <input type="radio" id="r5" name="rating" value="5" required>
+                            <label for="r5" data-caption="Excellent">★</label>
+                            <input type="radio" id="r4" name="rating" value="4" required>
+                            <label for="r4" data-caption="Very good">★</label>
+                            <input type="radio" id="r3" name="rating" value="3" required>
+                            <label for="r3" data-caption="Good">★</label>
+                            <input type="radio" id="r2" name="rating" value="2" required>
+                            <label for="r2" data-caption="Fair">★</label>
+                            <input type="radio" id="r1" name="rating" value="1" required>
+                            <label for="r1" data-caption="Needs improvement">★</label>
+                        </div>
+                        <span class="rating-caption" id="rating-caption"></span>
+                    </div>
 
-    {% else %}
-        <table border="1">
-        <tr>
-            <th>Rating</th>
-            <th>Feedback</th>
-        </tr>
+                    <div class="textarea-wrap">
+                        <textarea
+                            id="feedback-textarea"
+                            name="feedback"
+                            class="feedback-textarea"
+                            maxlength="500"
+                            required
+                            placeholder="Write your feedback for the student..."></textarea>
+                        <div class="char-count"><span id="char-current">0</span>/500</div>
+                    </div>
 
-        
-        <tr>
-            <td>{{ feedback_obj.rating }}</td>
-            <td>{{ feedback_obj.feedback }}</td>
-        </tr>
-       
-    </table>
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-submit">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                            Send Feedback
+                        </button>
+                    </div>
+                </form>
 
+                {% else %}
+                <div class="sent-top">
+                    <div class="sent-score-row">
+                        <div class="sent-score">{{ feedback_obj.rating }}<span> / 5</span></div>
+                        <span class="stars-static">
+                            {% for n in "12345" %}
+                            {% if forloop.counter <= feedback_obj.rating|add:"0" %}
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="is-filled"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9" /></svg>
+                            {% else %}
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="is-empty" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9" /></svg>
+                            {% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    <span class="sent-badge">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Delivered
+                    </span>
+                </div>
 
-    {% endif %}
+                <p class="feedback-quote">{{ feedback_obj.feedback }}</p>
+
+                {% if feedback_obj.date %}
+                <div class="sent-meta">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Sent on {{ feedback_obj.date }}
+                </div>
+                {% endif %}
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var picker = document.getElementById('rating-picker');
+        if (picker) {
+            var caption = document.getElementById('rating-caption');
+            picker.querySelectorAll('label').forEach(function (label) {
+                label.addEventListener('mouseenter', function () { caption.textContent = label.dataset.caption; });
+                label.addEventListener('mouseleave', function () {
+                    var checked = picker.querySelector('input:checked');
+                    caption.textContent = checked ? checked.nextElementSibling.dataset.caption : '';
+                });
+                label.addEventListener('click', function () { caption.textContent = label.dataset.caption; });
+            });
+        }
+
+        var textarea = document.getElementById('feedback-textarea');
+        var charCurrent = document.getElementById('char-current');
+        if (textarea && charCurrent) {
+            textarea.addEventListener('input', function () {
+                charCurrent.textContent = textarea.value.length;
+            });
+        }
+    </script>
 
 </body>
-
 </html>

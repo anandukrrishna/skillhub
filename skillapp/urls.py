@@ -26,7 +26,7 @@ urlpatterns = [
     path('Register',Register.as_view(),name='register'),
 
     # -----admin-----
-
+    
     path('AdminHome',AdminHome.as_view(),name='home'),
     # ----------------------------------------------------------------------------
     path('AddDepartment',AddDepartment.as_view(),name='department_add'),
@@ -49,11 +49,11 @@ urlpatterns = [
     # ----------------------------------------------------------------------------
     path('ViewComplaints',ViewComplaints.as_view(),name='complaint_list'),
     path('ReplyComplaint/<int:id>',ReplyComplaint.as_view(),name='complaint_reply'),
-
     
     # -----student-----
 
     path('StudentRegistration',StudentRegistration.as_view(),name='registration'),
+    # ----------------------------------------------------------------------------
     path('StudentHome',StudentHome.as_view(),name='home'),
     # ----------------------------------------------------------------------------
     path('StudentViewProfile',StudentViewProfile.as_view(),name='profile_view'),
@@ -68,7 +68,9 @@ urlpatterns = [
     path('AcceptConferenceRequest/<int:id>', AcceptConferenceRequest.as_view()),
     path('RejectConferenceRequest/<int:id>', RejectConferenceRequest.as_view()),
     path('StudentConferenceHistory',StudentConferenceHistory.as_view(),name='conference_history'),
+    # ----------------------------------------------------------------------------
     path('StudentViewFeedback',StudentViewFeedback.as_view(),name='feedback_view'),
+    # ----------------------------------------------------------------------------
     path('StudentSendComplaint',StudentSendComplaint.as_view(),name='complaint_send'),
 
     # -----staff-----
@@ -89,18 +91,26 @@ urlpatterns = [
     path('AddCreditPoints/<int:id>',AddCreditPoints.as_view(),name='project_credits'),
     path('SendProjectFeedback/<int:id>',SendProjectFeedback.as_view(),name='feedback_send'),
 
-
     # -----company-----
 
     path('CompanyRegistration',CompanyRegistration.as_view(),name='registration'),
+    # ----------------------------------------------------------------------------
     path('CompanyHome',CompanyHome.as_view(),name='home'),
+    # ----------------------------------------------------------------------------
     path('CompanyViewProfile',CompanyViewProfile.as_view(),name='profile_view'),
     path('CompanyUpdateProfile/<int:id>',CompanyUpdateProfile.as_view(),name='profile_update'),
-    path('Shortlist/<int:id>',Shortlist.as_view(),name='Shortlist'),
-    path('DeleteShortlist/<int:id>',DeleteShortlist.as_view(),name='DeleteShortlist'),
+    # ----------------------------------------------------------------------------
     path('CompanyChangePassword',CompanyChangePassword.as_view(),name='password_change'),
+    # ----------------------------------------------------------------------------
     path('CompanyViewProjects',CompanyViewProjects.as_view(),name='project_list'),
-    path('CompanyConferenceHistory',CompanyConferenceHistory.as_view(),name='conference_history'),
+     # ----------------------------------------------------------------------------
+    path('Shortlist/<int:id>',Shortlist.as_view(),name='Shortlist'),
     path('ManageShortlist',ManageShortlist.as_view(),name='shortlist_manage'),
+    path('DeleteShortlist/<int:id>',DeleteShortlist.as_view(),name='DeleteShortlist'),
+    # ----------------------------------------------------------------------------
     path('SendConferenceRequest/<int:id>',SendConferenceRequest.as_view(),name='conference_request'),
+    # ----------------------------------------------------------------------------
+    path('CompanyConferenceHistory',CompanyConferenceHistory.as_view(),name='conference_history'),
+    
+    
 ]

@@ -1,65 +1,453 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Project</title>
+    <title>Verify Project — SkillHub</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-hover: #32407F;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --danger: #B23A3A;
+            --danger-hover: #96302F;
+            --danger-soft: #FBEFEF;
+            --success: #2E7D4F;
+            --success-hover: #256640;
+            --success-soft: #E8F3EC;
+            --warning: #9A6A16;
+            --warning-soft: #FBF1E1;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-logo { flex-shrink: 0; display: block; }
+
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+        .role-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 100px;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .logout-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: var(--danger-soft);
+            text-decoration: none;
+        }
+
+        /* ---------- page ---------- */
+        .page {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 32px 28px 48px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+        }
+        .back-link:hover { color: var(--accent); text-decoration: none; }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.01em;
+            margin: 0 0 4px;
+        }
+
+        .sub {
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            margin: 0 0 24px;
+        }
+
+        /* ---------- verify card ---------- */
+        .verify-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            overflow: hidden;
+        }
+
+        .verify-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(180deg, var(--accent-soft), var(--surface) 140%);
+            flex-wrap: wrap;
+        }
+
+        .verify-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 19px;
+            margin: 0 0 4px;
+        }
+
+        .verify-student {
+            font-size: 13px;
+            color: var(--ink-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .verify-student svg { flex-shrink: 0; color: var(--ink-faint); }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 100px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .status-badge.is-pending { color: var(--warning); background: var(--warning-soft); }
+        .status-badge.is-verified { color: var(--success); background: var(--success-soft); }
+        .status-badge.is-rejected { color: var(--danger); background: var(--danger-soft); }
+
+        /* info grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .info-item {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-faint);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: var(--ink);
+            line-height: 1.55;
+            word-break: break-word;
+        }
+        .info-value.is-empty { color: var(--ink-faint); font-style: italic; }
+
+        .file-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 7px 13px;
+            border-radius: var(--radius);
+            transition: background 0.15s ease;
+        }
+        .file-download:hover {
+            background: #DCE1F3;
+            text-decoration: none;
+        }
+
+        /* ---------- action zone ---------- */
+        .action-zone {
+            padding: 20px 24px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            font-family: var(--font-body);
+        }
+
+        .btn-verify {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+        .btn-verify:hover { background: var(--success-hover); border-color: var(--success-hover); }
+
+        .btn-reject {
+            background: var(--surface);
+            color: var(--danger);
+            border-color: var(--line-strong);
+        }
+        .btn-reject:hover { border-color: var(--danger); background: var(--danger-soft); }
+
+        .decision-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+        }
+        .decision-note.is-verified { color: var(--success); background: var(--success-soft); }
+        .decision-note.is-rejected { color: var(--danger); background: var(--danger-soft); }
+        .decision-note svg { flex-shrink: 0; }
+
+        @media (max-width: 560px) {
+            .page { padding: 24px 16px 36px; }
+            .topbar { padding: 12px 18px; }
+            .verify-head { flex-direction: column; }
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { animation: page-in 0.35s ease both; }
+        body.page-leave { animation: page-out 0.22s ease forwards; }
+        @keyframes page-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+    </style>
 </head>
-
 <body>
-    <h2>Verify Project</h2>
 
-    <table border="1">
-        <tr>
-            <td>Student Name</td>
-            <td>{{ project.studentid.name }}</td>
-        </tr>
+    <div class="topbar">
+        <div class="brand">
+            <svg class="brand-logo" width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
 
-        <tr>
-            <td>Project Title</td>
-            <td>{{ project.name }}</td>
-        </tr>
+        <div class="topbar-right">
+            <span class="role-badge">Staff</span>
+            <a href="/" class="logout-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </a>
+        </div>
+    </div>
 
-        <tr>
-            <td>Description</td>
-            <td>{{ project.description }}</td>
-        </tr>
+    <div class="page">
 
-        <tr>
-            <td>file</td>
-            <td>
-                {% if project.file %}
-                <a href="{{ project.file.url }}" download> download File</a>
+        <a href="/StaffViewStudentProjects" class="back-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Projects
+        </a>
+
+        <div class="eyebrow">Verification</div>
+        <h1>Verify Project</h1>
+        <p class="sub">Review the submission details before verifying or rejecting.</p>
+
+        <div class="verify-card">
+
+            <div class="verify-head">
+                <div>
+                    <h2 class="verify-title">{{ project.name }}</h2>
+                    <span class="verify-student">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        {{ project.studentid.name }}
+                    </span>
+                </div>
+
+                {% if project.status == "Verified" %}
+                <span class="status-badge is-verified">Verified</span>
+                {% elif project.status == "Rejected" %}
+                <span class="status-badge is-rejected">Rejected</span>
                 {% else %}
-                No file
+                <span class="status-badge is-pending">Pending</span>
                 {% endif %}
-            </td>
-        </tr>
-        <tr>
-            <td>action</td>
-            <td>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Description</div>
+                    <div class="info-value {% if not project.description %}is-empty{% endif %}">
+                        {{ project.description|default:"No description provided." }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Project File</div>
+                    <div class="info-value">
+                        {% if project.file %}
+                        <a href="{{ project.file.url }}" download class="file-download">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Download File
+                        </a>
+                        {% else %}
+                        <span class="is-empty">No file submitted.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-zone">
                 {% if project.status == "Pending" %}
-                <a href="/VerifyProject/{{ project.id }}"><button>Verify</button></a>
-                <a href="/RejectProject/{{ project.id }}"><button>Reject</button></a>
+                <div class="action-buttons">
+                    <a href="/VerifyProject/{{ project.id }}" class="btn btn-verify">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                        Verify Project
+                    </a>
+                    <a href="/RejectProject/{{ project.id }}" class="btn btn-reject">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                        Reject Project
+                    </a>
+                </div>
 
                 {% elif project.status == "Verified" %}
-
-                <p>Project Verified</p>
+                <div class="decision-note is-verified">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    Project Verified
+                </div>
 
                 {% elif project.status == "Rejected" %}
-                <p>Project Rejected</p>
-
+                <div class="decision-note is-rejected">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                    Project Rejected
+                </div>
                 {% endif %}
-            </td>
-        </tr>
+            </div>
 
-    </table>
+        </div>
+    </div>
 
-    <br>
-
-
+    <script>
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a');
+            if (!a || !a.href) return;
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin || a.target === '_blank') return;
+            e.preventDefault();
+            document.body.classList.add('page-leave');
+            setTimeout(function () { window.location.href = a.href; }, 200);
+        });
+    </script>
 
 </body>
-
 </html>

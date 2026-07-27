@@ -33,7 +33,7 @@ class Login(View):
                 return HttpResponse('''<script>alert('User Invalid');window.location='/'</script>''')
         except LoginTable.DoesNotExist:
             return HttpResponse('''<script>alert('Invalid Credentials');window.location='/'</script>''')
-        
+# ------------------------------------------------------------------------------------         
 class Register(View):
     def get(self, request):
         return render(request, 'auth/register.html')
@@ -53,7 +53,7 @@ class AddDepartment(View):
         if d.is_valid():
             d.save()
             return redirect('/ManageDepartment')
-
+# ------------------------------------------------------------------------------------   
 class ManageDepartment(View):
     def get(self, request):
         c=DepartmentTable.objects.all()
@@ -63,14 +63,14 @@ class ManageStudents(View):
     def get(self, request):
         c=StudentTable.objects.all()
         return render(request, 'administration/student_manage.html',{'student':c})
-    
+# ------------------------------------------------------------------------------------      
 class AcceptStudent(View):
     def get(self, request,id):
         c=StudentTable.objects.get(id=id)
         c.loginid.usertype="student"
         c.loginid.save()
         return redirect('/ManageStudents')
-    
+# ------------------------------------------------------------------------------------      
 class RejectStudent(View):
     def get(self, request,id):
         c=StudentTable.objects.get(id=id)
@@ -91,12 +91,12 @@ class AddStaff(View):
             reg.loginid = staff
             reg.save()
             return redirect('/ManageStaff')
-        
+# ------------------------------------------------------------------------------------                   
 class ManageStaff(View):
     def get(self, request):
         c=StaffTable.objects.all()
         return render(request, 'administration/staff_manage.html',{'staff':c})
-        
+# ------------------------------------------------------------------------------------       
 class EditStaff(View):
     def get(self, request, id):
         staff = StaffTable.objects.get(id=id)
@@ -113,7 +113,7 @@ class EditStaff(View):
         if d.is_valid():
             d.save()
             return redirect('/ManageStaff')   
-        
+# ------------------------------------------------------------------------------------          
 class DeleteStaff(View):
     def get(self,request,id):
         c=StaffTable.objects.get(id=id)
@@ -124,14 +124,14 @@ class ManageCompany(View):
     def get(self, request):
         c=CompanyTable.objects.all()
         return render(request, 'administration/company_manage.html',{'company':c})
-    
+# ------------------------------------------------------------------------------------     
 class AcceptCompany(View):
     def get(self, request,id):
         c=CompanyTable.objects.get(id=id)
         c.loginid.usertype="company"
         c.loginid.save()
         return redirect('/ManageCompany')
-    
+# ------------------------------------------------------------------------------------       
 class RejectCompany(View):
     def get(self, request,id):
         c=CompanyTable.objects.get(id=id)
@@ -148,17 +148,17 @@ class ViewComplaints(View):
     def get(self, request):
         c=ComplaintTable.objects.all()
         return render(request, 'administration/complaint_list.html',{'complaint':c})
-
+# ------------------------------------------------------------------------------------   
 class ReplyComplaint(View):
     def get(self, request,id):
         c=ComplaintTable.objects.get(id=id)
-        return render(request, 'administration/complaint_reply.html')
+        return render(request, 'administration/complaint_reply.html', {'complaint': c})
     def post(self,request,id):
         d=ComplaintTable.objects.get(id=id)
         c=Replyform(request.POST,instance=d)
         if c.is_valid():
             c.save()
-            return redirect('/ViewComplaints')
+            return redirect('/ViewComplaints', {'complaint': d})
 
 # -----student-----
 
@@ -184,7 +184,7 @@ class StudentViewProfile(View):
     def get(self, request):
         c = StudentTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'student/profile_view.html', {'student': c})
-    
+# ------------------------------------------------------------------------------------   
 class StudentUpdateProfile(View):
     def get(self, request, id):
         student = StudentTable.objects.get(id=id)
@@ -203,10 +203,50 @@ class StudentUpdateProfile(View):
             login_obj.save()
             d.save()
             return redirect('/StudentViewProfile')
-
+# ------------------------------------------------------------------------------------   
 class StudentChangePassword(View):
     def get(self, request):
         return render(request, 'student/password_change.html')
+    
+    def post(self, request):
+        current_password = request.POST.get('current_password')
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+        login = LoginTable.objects.get(id=request.session['user_id'])
+        # Check current password
+        if login.password != current_password:
+            return HttpResponse("""
+                <script>
+                    alert('Current password is incorrect.');
+                    window.location='/StudentChangePassword';
+                </script>
+            """)
+        # Check new password and confirm password
+        if new_password != confirm_password:
+            return HttpResponse("""
+                <script>
+                    alert('New Password and Confirm Password do not match.');
+                    window.location='/StudentChangePassword';
+                </script>
+            """)
+        # Check if new password is same as current password
+        if current_password == new_password:
+            return HttpResponse("""
+                <script>
+                    alert('New password cannot be the same as the current password.');
+                    window.location='/StudentChangePassword';
+                </script>
+            """)
+        # Update password
+        login.password = new_password
+        login.save()
+
+        return HttpResponse("""
+            <script>
+                alert('Password changed successfully.');
+                window.location='/StudentViewProfile';
+            </script>
+        """)
 # ------------------------------------------------------------------------------------ 
 class AddProject(View):
     def get(self, request):
@@ -221,56 +261,37 @@ class AddProject(View):
             reg.status='Pending'
             reg.save()
             return redirect('/StudentManageProjects')
-
+# ------------------------------------------------------------------------------------   
 class StudentManageProjects(View):
     def get(self, request):
         c=ProjectTable.objects.all()
         return render(request, 'student/project_manage.html',{'project':c})
-    
+# ------------------------------------------------------------------------------------     
 class DeleteProject(View):
     def get(self,request,id):
         c=ProjectTable.objects.get(id=id)
         c.delete()
         return redirect('/StudentManageProjects')   
 # ----------------------------------------------------------------------------
-
 class ViewCompanyRequests(View):
     def get(self, request):
-
-        student = StudentTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
-        requests = ConferenceRequestTable.objects.filter(
-            projectid__studentid=student
-        )
-
-        return render(request, 'student/company_requests.html', {
-            'requests': requests
-        })
-    
+        student = StudentTable.objects.get(loginid__id=request.session['user_id'])
+        requests = ConferenceRequestTable.objects.filter(projectid__studentid=student)
+        return render(request, 'student/company_requests.html', {'requests': requests})
+# ------------------------------------------------------------------------------------     
 class AcceptConferenceRequest(View):
     def get(self, request, id):
         obj = ConferenceRequestTable.objects.get(id=id)
         obj.status = "Accepted"
         obj.save()
         return redirect('/ViewCompanyRequests')
-    
+# ------------------------------------------------------------------------------------   
 class StudentConferenceHistory(View):
     def get(self, request):
-
-        student = StudentTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
-        requests = ConferenceRequestTable.objects.filter(
-            projectid__studentid=student
-        ).order_by('-created_date')
-
-        return render(request, 'student/conference_history.html', {
-            'requests': requests
-        })
-
+        student = StudentTable.objects.get(loginid__id=request.session['user_id'])
+        requests = ConferenceRequestTable.objects.filter(projectid__studentid=student).order_by('-created_date')
+        return render(request, 'student/conference_history.html', {'requests': requests})
+# ------------------------------------------------------------------------------------   
 class RejectConferenceRequest(View):
     def get(self, request, id):
         obj = ConferenceRequestTable.objects.get(id=id)
@@ -308,7 +329,7 @@ class StaffViewProfile(View):
     def get(self, request):
         c=StaffTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'staff/profile_view.html',{'staff':c})
-
+# ------------------------------------------------------------------------------------   
 class StaffUpdateProfile(View):
     def get(self, request, id):
         staff = StaffTable.objects.get(id=id)
@@ -327,16 +348,55 @@ class StaffUpdateProfile(View):
             login_obj.save()
             d.save()
             return redirect('/StaffViewProfile')
-
+# ------------------------------------------------------------------------------------   
 class StaffChangePassword(View):
     def get(self, request):
         return render(request, 'staff/password_change.html')
+    
+    def post(self, request):
+        current_password = request.POST.get('current_password')
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+        login = LoginTable.objects.get(id=request.session['user_id'])
+        # Check current password
+        if login.password != current_password:
+            return HttpResponse("""
+                <script>
+                    alert('Current password is incorrect.');
+                    window.location='/StaffChangePassword';
+                </script>
+            """)
+        # Check new password and confirm password
+        if new_password != confirm_password:
+            return HttpResponse("""
+                <script>
+                    alert('New Password and Confirm Password do not match.');
+                    window.location='/StaffChangePassword';
+                </script>
+            """)
+        # Check if new password is same as current password
+        if current_password == new_password:
+            return HttpResponse("""
+                <script>
+                    alert('New password cannot be the same as the current password.');
+                    window.location='/StaffChangePassword';
+                </script>
+            """)
+        # Update password
+        login.password = new_password
+        login.save()
+        return HttpResponse("""
+            <script>
+                alert('Password changed successfully.');
+                window.location='/StaffViewProfile';
+            </script>
+        """)
 # ------------------------------------------------------------------------------------ 
 class StaffViewStudents(View):
     def get(self, request):
         c=StudentTable.objects.all()
         return render(request, 'staff/student_list.html',{'student':c})
-
+# ------------------------------------------------------------------------------------   
 class StaffViewStudentProjects(View):
     def get(self, request):
         c=ProjectTable.objects.all()
@@ -346,7 +406,7 @@ class VerifyStudentProject(View):
     def get(self, request, id):
         c = ProjectTable.objects.get(id=id)
         return render(request, 'staff/project_verify.html',{'project':c})
-    
+# ------------------------------------------------------------------------------------      
 class VerifyProject(View):
     def get(self, request,id):
         c=ProjectTable.objects.get(id=id)
@@ -354,7 +414,7 @@ class VerifyProject(View):
         c.save()
         # return redirect('/VerifyStudentProject') option1
         return redirect('project_verify', id=id)
-    
+# ------------------------------------------------------------------------------------     
 class RejectProject(View):
     def get(self, request,id):
         c=ProjectTable.objects.get(id=id)
@@ -378,17 +438,14 @@ class AddCreditPoints(View):
 class SendProjectFeedback(View):
     def get(self, request, id):
         project = ProjectTable.objects.get(id=id)
-
         feedback_obj = FeedbackTable.objects.filter(projectid__id=project.id).first()
         if feedback_obj:
             return render(request, 'staff/feedback_send.html',{'project':project, 'feedback_obj': feedback_obj})
-
         else:
             return render(request, 'staff/feedback_send.html',{'project':project,})
 
     def post(self, request, id):
         d = Feedbackform(request.POST)
-
         if d.is_valid():
             reg = d.save(commit=False)
             project = ProjectTable.objects.get(id=id)
@@ -396,8 +453,7 @@ class SendProjectFeedback(View):
             reg.projectid = project
             reg.save()
             return redirect(f'/SendProjectFeedback/{id}')
-        
-        
+         
     # -----company-----
 
 class CompanyRegistration(View):
@@ -416,12 +472,12 @@ class CompanyRegistration(View):
 class CompanyHome(View):
     def get(self, request):
         return render(request, 'company/home.html')
-
+# ------------------------------------------------------------------------------------   
 class CompanyViewProfile(View):
     def get(self, request):
         c = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'company/profile_view.html',{'company':c})
-
+# ------------------------------------------------------------------------------------   
 class CompanyUpdateProfile(View):
     def get(self, request,id):
         company = CompanyTable.objects.get(id=id)
@@ -436,26 +492,59 @@ class CompanyUpdateProfile(View):
             login_obj.save()
             d.save()
             return redirect('/CompanyViewProfile')
-
-
+# ------------------------------------------------------------------------------------   
 class CompanyChangePassword(View):
     def get(self, request):
         return render(request, 'company/password_change.html')
-    
+
+    def post(self, request):
+        current_password = request.POST.get('current_password')
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+        login = LoginTable.objects.get(id=request.session['user_id'])
+        # Check current password
+        if login.password != current_password:
+            return HttpResponse("""
+                <script>
+                    alert('Current password is incorrect.');
+                    window.location='/CompanyChangePassword';
+                </script>
+            """)
+        # Check new password and confirm password
+        if new_password != confirm_password:
+            return HttpResponse("""
+                <script>
+                    alert('New Password and Confirm Password do not match.');
+                    window.location='/CompanyChangePassword';
+                </script>
+            """)
+        # Check if new password is same as current password
+        if current_password == new_password:
+            return HttpResponse("""
+                <script>
+                    alert('New password cannot be the same as the current password.');
+                    window.location='/CompanyChangePassword';
+                </script>
+            """)
+        # Update password
+        login.password = new_password
+        login.save()
+        return HttpResponse("""
+            <script>
+                alert('Password changed successfully.');
+                window.location='/CompanyViewProfile';
+            </script>
+        """)
+# ------------------------------------------------------------------------------------   
 class Shortlist(View):
     def post(self, request, id):
-
         obj1 = ProjectTable.objects.get(id=id)
-        company = CompanyTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
+        company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         # Check if this company has already shortlisted this project
         obj = ShortlistTable.objects.filter(
             companyid=company,
             projectid=obj1
         ).first()
-
         if obj:
             # Already exists, just update the status
             obj.status = "shortlisted"
@@ -469,79 +558,51 @@ class Shortlist(View):
             obj.save()
 
         return redirect('/ManageShortlist')
-
+# ------------------------------------------------------------------------------------   
 class CompanyViewProjects(View):
     def get(self, request):
-
-        company = CompanyTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
+        company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         projects = ProjectTable.objects.filter(status='Verified')
-
         for project in projects:
             project.is_shortlisted = ShortlistTable.objects.filter(
                 companyid=company,
                 projectid=project,
                 status="shortlisted"
             ).exists()
-
-        return render(request, 'company/project_list.html', {
-            'project': projects
-        })
-    
-
+        return render(request, 'company/project_list.html', {'project': projects})
+# ------------------------------------------------------------------------------------   
 class ManageShortlist(View):
     def get(self, request):
         c=ShortlistTable.objects.filter(companyid__loginid__id=request.session['user_id'],status="shortlisted")
         return render(request, 'company/shortlist_manage.html',{'shortlisted':c})
-    
+# ------------------------------------------------------------------------------------   
 class DeleteShortlist(View):
     def get(self, request, id):
-
         shortlist = ShortlistTable.objects.get(id=id)
         shortlist.status = "Removed"
         shortlist.save(update_fields=["status"])
-
         return redirect('/ManageShortlist') 
-    
+# ------------------------------------------------------------------------------------   
 class CompanyConferenceHistory(View):
     def get(self, request):
-
-        company = CompanyTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
-        requests = ConferenceRequestTable.objects.filter(
-            companyid=company
-        ).order_by('-created_date')
-
-        return render(request, 'company/conference_history.html', {
-            'requests': requests
-        })
-
+        company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
+        requests = ConferenceRequestTable.objects.filter(companyid=company).order_by('-created_date')
+        return render(request, 'company/conference_history.html', {'requests': requests})
+# ------------------------------------------------------------------------------------   
 class SendConferenceRequest(View):
-
     def get(self, request, id):
         project = ProjectTable.objects.get(id=id)
         return render(request, 'company/conference_request.html', {'project': project})
 
     def post(self, request, id):
-
         obj = ConferenceRequestTable()
-
-        obj.companyid = CompanyTable.objects.get(
-            loginid__id=request.session['user_id']
-        )
-
+        obj.companyid = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         obj.projectid = ProjectTable.objects.get(id=id)
-
         obj.conferencename = request.POST['conference_name']
         obj.venue = request.POST['venue']
         obj.conference_date = request.POST['date']
         obj.message = request.POST['message']
         obj.status = "Pending"
-
         obj.save()
-
         return redirect('/ManageShortlist')
+# ------------------------------------------------------------------------------------   

@@ -1,53 +1,504 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Projects</title>
+    <title>Student Projects — SkillHub</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-hover: #32407F;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --danger: #B23A3A;
+            --danger-soft: #FBEFEF;
+            --success: #2E7D4F;
+            --success-soft: #E8F3EC;
+            --warning: #9A6A16;
+            --warning-soft: #FBF1E1;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-logo { flex-shrink: 0; display: block; }
+
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+        .role-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 100px;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .logout-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: var(--danger-soft);
+            text-decoration: none;
+        }
+
+        /* ---------- page ---------- */
+        .page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 28px 48px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+        }
+        .back-link:hover { color: var(--accent); text-decoration: none; }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.01em;
+            margin: 0 0 4px;
+        }
+
+        .sub {
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        .count-pill {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 6px 12px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+
+        /* ---------- project list ---------- */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 16px;
+            align-items: center;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .project-card:hover {
+            border-color: var(--line-strong);
+            box-shadow: 0 6px 16px rgba(27,29,34,0.06);
+        }
+
+        .project-index {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            width: 26px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .project-main { min-width: 0; }
+
+        .project-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .project-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15.5px;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 3px 9px;
+            border-radius: 100px;
+            flex-shrink: 0;
+        }
+        .status-badge.is-pending { color: var(--warning); background: var(--warning-soft); }
+        .status-badge.is-verified { color: var(--success); background: var(--success-soft); }
+        .status-badge.is-rejected { color: var(--danger); background: var(--danger-soft); }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 14px;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+        }
+
+        .project-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .project-meta svg { flex-shrink: 0; color: var(--ink-faint); }
+
+        .project-meta .file-link {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .project-meta .no-file { color: var(--ink-faint); font-style: italic; }
+
+        /* actions */
+        .project-actions {
+            position: relative;
+            justify-self: end;
+        }
+
+        .actions-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 7px 11px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            list-style: none;
+        }
+        .actions-toggle::-webkit-details-marker { display: none; }
+        .actions-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+        details.actions-menu[open] .actions-toggle {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .actions-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 200px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 28px rgba(27,29,34,0.14);
+            padding: 6px;
+            z-index: 10;
+        }
+
+        .actions-panel a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .actions-panel a:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .actions-panel svg { flex-shrink: 0; color: var(--ink-faint); }
+        .actions-panel a:hover svg { color: var(--accent); }
+
+        /* empty state */
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius-lg);
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--ink-soft);
+            font-size: 13.5px;
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 700px) {
+            .project-card {
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "index actions"
+                    "main main";
+            }
+            .project-index { grid-area: index; text-align: left; width: auto; }
+            .project-actions { grid-area: actions; }
+            .project-main { grid-area: main; }
+        }
+
+        @media (max-width: 560px) {
+            .page { padding: 24px 16px 36px; }
+            .topbar { padding: 12px 18px; }
+            .project-card { padding: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { animation: page-in 0.35s ease both; }
+        body.page-leave { animation: page-out 0.22s ease forwards; }
+        @keyframes page-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+    </style>
 </head>
-
 <body>
-    <h2>View Student Projects</h2>
 
-    <table border="1">
-        <tr>
-            <th>Sl No</th>
-            <th>Student Name</th>
-            <th>Department</th>
-            <th>Project Title</th>
-            <th>Submitted Date</th>
-            <th>file</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-        {% for i in project %}
-        <tr>
-            <td>{{ forloop.counter }}</td>
-            <td>{{ i.studentid.name }}</td>
-            <td>{{ i.studentid.departmentid.name }}</td>
-            <td>{{ i.name }}</td>
-            <td>{{ i.date }}</td>
-            <td>{% if i.file %}
-                <a href="{{ i.file.url }}">View File</a>
-                {% else %}
-                No file
-                {% endif %}
-            </td>
+    <div class="topbar">
+        <div class="brand">
+            <svg class="brand-logo" width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
 
-            <td>{{ i.status }}</td>
+        <div class="topbar-right">
+            <span class="role-badge">Staff</span>
+            <a href="/" class="logout-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </a>
+        </div>
+    </div>
 
-            <td>
-                <ul>
-                    <li><a href="/VerifyStudentProject/{{ i.id }}">Verify Projects</a></li>
-                    <li><a href="/AddCreditPoints/{{ i.id }}">Add Credit Points</a></li>
-                    <li><a href="/SendProjectFeedback/{{ i.id }}">Send Feedback</a></li>
-                </ul>
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="page">
+
+        <a href="/StaffHome" class="back-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Home
+        </a>
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Projects</div>
+                <h1>Student Projects</h1>
+                <p class="sub">Verify submissions, add credits, and send feedback.</p>
+            </div>
+            <span class="count-pill">{{ project|length }} project{{ project|length|pluralize }}</span>
+        </div>
+
+        {% if project %}
+        <div class="project-list">
+            {% for i in project %}
+            <div class="project-card">
+                <div class="project-index">{{ forloop.counter }}</div>
+
+                <div class="project-main">
+                    <div class="project-title-row">
+                        <h3 class="project-title">{{ i.name }}</h3>
+                        {% if i.status == "Verified" %}
+                        <span class="status-badge is-verified">Verified</span>
+                        {% elif i.status == "Rejected" %}
+                        <span class="status-badge is-rejected">Rejected</span>
+                        {% else %}
+                        <span class="status-badge is-pending">Pending</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="project-meta">
+                        <span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            {{ i.studentid.name }}
+                        </span>
+                        <span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"></path><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"></path></svg>
+                            {{ i.studentid.departmentid.name }}
+                        </span>
+                        <span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            {{ i.date }}
+                        </span>
+                        <span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            {% if i.file %}
+                            <a href="{{ i.file.url }}" class="file-link">View File</a>
+                            {% else %}
+                            <span class="no-file">No file</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="project-actions">
+                    <details class="actions-menu">
+                        <summary class="actions-toggle">
+                            Actions
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="actions-panel">
+                            <a href="/VerifyStudentProject/{{ i.id }}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                                Verify Project
+                            </a>
+                            <a href="/AddCreditPoints/{{ i.id }}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                Add Credit Points
+                            </a>
+                            <a href="/SendProjectFeedback/{{ i.id }}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                Send Feedback
+                            </a>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No student projects have been submitted yet.</div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        // close open action menus when clicking outside
+        document.addEventListener('click', function (e) {
+            document.querySelectorAll('details.actions-menu[open]').forEach(function (d) {
+                if (!d.contains(e.target)) d.removeAttribute('open');
+            });
+        });
+
+        // page transition on internal link clicks (not inside action menus, those are same-page)
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a');
+            if (!a || !a.href) return;
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin || a.target === '_blank') return;
+            e.preventDefault();
+            document.body.classList.add('page-leave');
+            setTimeout(function () { window.location.href = a.href; }, 200);
+        });
+    </script>
 
 </body>
-
 </html>

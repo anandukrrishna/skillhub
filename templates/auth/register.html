@@ -1,17 +1,272 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
+    <title>Register — SkillHub</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .wrap {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 72px 24px;
+            text-align: center;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 48px;
+        }
+        .brand-logo {
+            flex-shrink: 0;
+            display: block;
+        }
+
+        /* .brand .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+        } */
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 28px;
+            letter-spacing: -0.01em;
+            margin: 0 0 8px;
+        }
+
+        .sub {
+            color: var(--ink-soft);
+            font-size: 14px;
+            margin: 0 0 36px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .option-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 26px 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            display: block;
+        }
+
+        .option-card:hover,
+        .option-card:focus-visible {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(27, 29, 34, 0.08);
+            border-color: var(--line-strong);
+        }
+
+        .option-card .icon-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .option-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            margin-bottom: 8px;
+        }
+
+        .option-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .option-desc {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        .footer-note {
+            margin-top: 32px;
+            font-size: 13px;
+            color: var(--ink-soft);
+        }
+
+        .footer-note a {
+            color: var(--accent);
+        }
+        .footer-note a:hover { text-decoration: underline; }
+
+        @media (max-width: 520px) {
+            .options { grid-template-columns: 1fr; }
+            .wrap { padding: 48px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+
+        /* page transition */
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body {
+            animation: page-in 0.35s ease both;
+        }
+        body.page-leave {
+            animation: page-out 0.22s ease forwards;
+        }
+        @keyframes page-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+    </style>
 </head>
-
 <body>
-    <h2>Registration</h2>
 
-    <a href="/StudentRegistration"><button>register as student</button></a>
-    <a href="/CompanyRegistration"><button>register as company</button></a>
+    <div class="wrap">
+        <div class="brand">
+            <svg class="brand-logo" width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
+
+        <div class="eyebrow">Get started</div>
+        <h1>Create an account</h1>
+        <p class="sub">Choose how you'll be using SkillHub.</p>
+
+        <div class="options">
+
+            <a href="/StudentRegistration" class="option-card" id="student-option">
+                <div class="icon-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"></path><path d="M6 12v5c0 1 3 3 6 3s6-2 6-3v-5"></path></svg>
+                </div>
+                <div class="option-eyebrow">For learners</div>
+                <div class="option-title">I'm a student</div>
+                <div class="option-desc">Submit projects, get them verified, and connect with companies.</div>
+            </a>
+
+            <a href="/CompanyRegistration" class="option-card" id="company-option">
+                <div class="icon-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                </div>
+                <div class="option-eyebrow">For hiring</div>
+                <div class="option-title">I'm a company</div>
+                <div class="option-desc">Browse verified student projects and reach out to talent.</div>
+            </a>
+
+        </div>
+
+        <p class="footer-note">Already have an account? <a href="/">Log in</a></p>
+    </div>
+
+    <script>
+        // keyboard support: Enter/Space activates the focused option card
+        document.querySelectorAll('.option-card').forEach(function (card) {
+            card.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    card.click();
+                }
+            });
+        });
+
+        // fade out before leaving via any internal link
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a');
+            if (!a || !a.href) return;
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin || a.target === '_blank') return;
+
+            e.preventDefault();
+            document.body.classList.add('page-leave');
+            setTimeout(function () { window.location.href = a.href; }, 200);
+        });
+    </script>
+
 </body>
-
 </html>

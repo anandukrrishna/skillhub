@@ -5,7 +5,7 @@ from django.db import models
 # -----auth-----
 
 class LoginTable(models.Model):
-    username=models.CharField(max_length=20, blank=True, null=True)
+    username=models.CharField(max_length=30, blank=True, null=True)
     password=models.CharField(max_length=20, blank=True, null=True)
     usertype=models.CharField(max_length=20, blank=True, null=True)
 
@@ -79,11 +79,15 @@ class FeedbackTable(models.Model):
     rating=models.CharField(max_length=100, blank=True, null=True)
     date=models.DateField(auto_now=True,blank=True, null=True)
 
+# -----shortlist-----
+
 class ShortlistTable(models.Model):
     companyid=models.ForeignKey(CompanyTable, on_delete=models.CASCADE,blank=True, null=True)
     projectid=models.ForeignKey(ProjectTable, on_delete=models.CASCADE,blank=True, null=True)
     status=models.CharField(max_length=20,blank=True,null=True ,default="pending")
     date=models.DateField(auto_now=True,blank=True, null=True)
+
+# -----conferencer request-----
 
 class ConferenceRequestTable(models.Model):
     companyid = models.ForeignKey(CompanyTable, on_delete=models.CASCADE,blank=True, null=True)

@@ -1,46 +1,785 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Complaints</title>
+    <title>View Complaints — SkillHub</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-hover: #32407F;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --danger: #B23A3A;
+            --danger-soft: #FBEFEF;
+            --success: #2E7D4F;
+            --success-soft: #E8F3EC;
+            --warning: #9A6A16;
+            --warning-soft: #FBF1E1;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-logo { flex-shrink: 0; display: block; }
+
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+        .role-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 100px;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .logout-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: var(--danger-soft);
+            text-decoration: none;
+        }
+
+        /* ---------- page ---------- */
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 28px 48px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+        }
+        .back-link:hover { color: var(--accent); text-decoration: none; }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.01em;
+            margin: 0 0 4px;
+        }
+
+        .sub {
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        .count-group { display: flex; gap: 10px; }
+
+        .count-chip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            padding: 10px 14px;
+            white-space: nowrap;
+            min-width: 70px;
+        }
+        .count-chip-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            line-height: 1;
+        }
+        .count-chip-value {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 20px;
+            color: var(--ink);
+            line-height: 1;
+        }
+        .count-chip.is-warning .count-chip-value { color: var(--warning); }
+
+        /* ---------- controls ---------- */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 9px 12px;
+            max-width: 320px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .search-box svg { color: var(--ink-faint); flex-shrink: 0; }
+        .search-box input {
+            border: none;
+            outline: none;
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--ink);
+            width: 100%;
+            background: transparent;
+        }
+        .search-box input::placeholder { color: var(--ink-faint); }
+
+        .filter-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 3px;
+            overflow-x: auto;
+        }
+        .filter-tab {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .filter-tab:hover { color: var(--ink); }
+        .filter-tab.is-active {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* ---------- table card ---------- */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            overflow: hidden;
+        }
+
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead th {
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-faint);
+            background: #FAFAFB;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+        thead th:first-child { width: 50px; }
+        thead th.col-action { width: 110px; }
+
+        tbody td {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background 0.12s ease; }
+        tbody tr:hover { background: #FAFAFC; }
+
+        .cell-sl {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-faint);
+        }
+
+        .cell-student {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .avatar-fallback {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .avatar-photo {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--accent-soft);
+        }
+        .student-name { font-weight: 600; white-space: nowrap; }
+
+        .mobile-sl {
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--ink-faint);
+            margin-left: auto;
+        }
+
+        .dept-tag {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--ink-soft);
+            background: var(--accent-soft);
+            padding: 3px 9px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+
+        .cell-complaint {
+            max-width: 280px;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+
+        .cell-date { color: var(--ink-soft); white-space: nowrap; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 9px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+        .status-badge .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+        .status-badge.is-pending { color: var(--warning); background: var(--warning-soft); }
+        .status-badge.is-pending .dot { background: var(--warning); }
+        .status-badge.is-replied { color: var(--success); background: var(--success-soft); }
+        .status-badge.is-replied .dot { background: var(--success); }
+
+        .reply-text {
+            display: block;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            margin-top: 5px;
+            max-width: 220px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .btn-primary:hover { background: var(--accent-hover); text-decoration: none; }
+
+        /* ---------- reply button ---------- */
+        .btn-reply {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+            color: #fff;
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease;
+        }
+        .btn-reply svg { flex-shrink: 0; }
+        .btn-reply:hover {
+            background: var(--accent-hover);
+            text-decoration: none;
+        }
+        .btn-reply:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- empty / no-results ---------- */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--ink-soft);
+        }
+        .empty-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .empty-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--ink);
+            margin: 0 0 4px;
+        }
+        .empty-desc { font-size: 13px; margin: 0; max-width: 320px; }
+
+        .no-results {
+            display: none;
+            padding: 40px 24px;
+            text-align: center;
+            color: var(--ink-faint);
+            font-size: 13px;
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 720px) {
+            .page-head { flex-direction: column; align-items: flex-start; }
+            .search-box { max-width: none; }
+            .page { padding: 24px 16px 36px; }
+            .topbar { padding: 12px 18px; }
+        }
+
+        /* stacked card layout below 768px */
+        @media (max-width: 768px) {
+            .table-card { background: transparent; border: none; box-shadow: none; overflow: visible; }
+            .table-scroll { overflow-x: visible; }
+
+            #complaintTable, #complaintTable thead, #complaintTable tbody,
+            #complaintTable tr, #complaintTable td { display: block; width: 100%; }
+
+            #complaintTable thead { position: absolute; left: -9999px; }
+
+            #complaintTable tbody tr {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: var(--radius-lg);
+                box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+                padding: 4px 16px;
+                margin-bottom: 12px;
+            }
+            #complaintTable tbody tr:hover { background: var(--surface); }
+            #complaintTable tbody tr:last-child { margin-bottom: 0; }
+
+            #complaintTable tbody td {
+                border-bottom: 1px solid var(--line);
+                padding: 11px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                text-align: right;
+            }
+            #complaintTable tbody td:last-child { border-bottom: none; }
+
+            #complaintTable td[data-label]:not([data-label=""])::before {
+                content: attr(data-label);
+                font-family: var(--font-mono);
+                font-size: 10.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--ink-faint);
+                flex-shrink: 0;
+                text-align: left;
+            }
+
+            #complaintTable td.cell-student-td {
+                justify-content: flex-start;
+                padding: 14px 0 11px;
+            }
+            #complaintTable .cell-student { width: 100%; }
+            #complaintTable .mobile-sl { display: inline-block; }
+
+            #complaintTable td.cell-complaint-td {
+                display: block;
+                text-align: left;
+            }
+            #complaintTable td.cell-complaint-td::before {
+                content: "Complaint";
+                display: block;
+                font-family: var(--font-mono);
+                font-size: 10.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--ink-faint);
+                margin-bottom: 4px;
+            }
+            #complaintTable .cell-complaint { max-width: none; }
+
+            #complaintTable td.cell-action-td {
+                justify-content: flex-start;
+                padding-top: 12px;
+            }
+            #complaintTable .btn,
+            #complaintTable .btn-reply { width: 100%; justify-content: center; }
+            #complaintTable .reply-text { max-width: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { animation: page-in 0.35s ease both; }
+        body.page-leave { animation: page-out 0.22s ease forwards; }
+        @keyframes page-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+    </style>
 </head>
-
 <body>
-    <h2>View Complaints</h2>
 
-    <table border="1">
-        <tr>
-            <th>Sl No</th>
-            <th>Student Name</th>
-            <th>Department</th>
-            <th>Complaint</th>
-            <th>Date</th>
-            <th>Action</th>
-        </tr>
+    <div class="topbar">
+        <div class="brand">
+            <svg class="brand-logo" width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
 
-        {% for i in complaint %}
+        <div class="topbar-right">
+            <span class="role-badge">Admin</span>
+            <a href="/" class="logout-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </a>
+        </div>
+    </div>
 
-        <tr>
-            <td>{{ forloop.counter }}</td>
-            <td>{{ i.studentid.name }}</td>
-            <td>{{ i.studentid.departmentid.name }} </td>
-            <td>{{ i.complaint }}</td>
-            <td>{{ i.date }}</td>
-            <td>
-                {% if i.reply %}
-                {{ i.reply }}
-                {% else %}
-                <a href="/ReplyComplaint/{{ i.id }}">Reply</a>
-                {% endif %}
-            </td>
-        </tr>
+    <div class="page">
 
-        {% endfor %}
+        <a href="/AdminHome" class="back-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Home
+        </a>
 
-    </table>
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Complaints</div>
+                <h1>Complaint Management</h1>
+                <p class="sub">Read and reply to student complaints.</p>
+            </div>
+            {% if complaint %}
+            <div class="count-group">
+                <div class="count-chip">
+                    <div class="count-chip-label">Total</div>
+                    <div class="count-chip-value">{{ complaint|length }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if complaint %}
+        <div class="controls">
+            <div class="search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="complaintSearch" placeholder="Search by student, department or complaint…">
+            </div>
+            <div class="filter-tabs" id="filterTabs">
+                <button type="button" class="filter-tab is-active" data-filter="all">All</button>
+                <button type="button" class="filter-tab" data-filter="pending">Pending</button>
+                <button type="button" class="filter-tab" data-filter="replied">Replied</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="table-card">
+
+            {% if complaint %}
+            <div class="table-scroll">
+                <table id="complaintTable">
+                    <thead>
+                        <tr>
+                            <th>Sl No</th>
+                            <th>Student</th>
+                            <th>Department</th>
+                            <th>Complaint</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in complaint %}
+                        {% if i.reply %}
+                        {% with status="replied" %}
+                        <tr data-search="{{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }} {{ i.complaint|lower }}" data-status="{{ status }}">
+                            <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
+                            <td class="cell-student-td" data-label="">
+                                <div class="cell-student">
+                                    {% if i.studentid.photo %}
+                                    <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
+                                    {% else %}
+                                    <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
+                                    {% endif %}
+                                    <span class="student-name">{{ i.studentid.name }}</span>
+                                    <span class="mobile-sl">#{{ forloop.counter }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
+                            <td class="cell-complaint-td" data-label="Complaint">
+                                <div class="cell-complaint">{{ i.complaint }}</div>
+                            </td>
+                            <td class="cell-date" data-label="Date">{{ i.date }}</td>
+                            <td data-label="Status">
+                                <span class="status-badge is-replied"><span class="dot"></span>Replied</span>
+                            </td>
+                            <td class="cell-action-td" data-label="Action">
+                                <span class="reply-text">{{ i.reply }}</span>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% else %}
+                        {% with status="pending" %}
+                        <tr data-search="{{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }} {{ i.complaint|lower }}" data-status="{{ status }}">
+                            <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
+                            <td class="cell-student-td" data-label="">
+                                <div class="cell-student">
+                                    {% if i.studentid.photo %}
+                                    <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
+                                    {% else %}
+                                    <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
+                                    {% endif %}
+                                    <span class="student-name">{{ i.studentid.name }}</span>
+                                    <span class="mobile-sl">#{{ forloop.counter }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
+                            <td class="cell-complaint-td" data-label="Complaint">
+                                <div class="cell-complaint">{{ i.complaint }}</div>
+                            </td>
+                            <td class="cell-date" data-label="Date">{{ i.date }}</td>
+                            <td data-label="Status">
+                                <span class="status-badge is-pending"><span class="dot"></span>Pending</span>
+                            </td>
+                            <td class="cell-action-td" data-label="Action">
+                                <a href="/ReplyComplaint/{{ i.id }}" class="btn-reply">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17l-5-5 5-5"></path><path d="M4 12h11a5 5 0 0 1 5 5v1"></path></svg>
+                                    Reply
+                                </a>
+                            </td>
+                        </tr>
+                        {% endwith %}
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="no-results" id="noResults">No complaints match your search or filter.</div>
+            </div>
+
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <p class="empty-title">No complaints yet</p>
+                <p class="empty-desc">Once students raise complaints, they'll show up here for review.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a');
+            if (!a || !a.href) return;
+            if (a.target === '_blank') return;
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin) return;
+            e.preventDefault();
+            document.body.classList.add('page-leave');
+            setTimeout(function () { window.location.href = a.href; }, 200);
+        });
+
+        var searchInput = document.getElementById('complaintSearch');
+        var filterTabs = document.getElementById('filterTabs');
+        var activeFilter = 'all';
+
+        function applyFilters() {
+            var q = (searchInput ? searchInput.value.trim().toLowerCase() : '');
+            var rows = document.querySelectorAll('#complaintTable tbody tr');
+            var visibleCount = 0;
+            rows.forEach(function (row) {
+                var matchesSearch = row.getAttribute('data-search').indexOf(q) !== -1;
+                var matchesFilter = activeFilter === 'all' || row.getAttribute('data-status') === activeFilter;
+                var visible = matchesSearch && matchesFilter;
+                row.style.display = visible ? '' : 'none';
+                if (visible) visibleCount++;
+            });
+            var noResults = document.getElementById('noResults');
+            if (noResults) noResults.style.display = (visibleCount === 0) ? 'block' : 'none';
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+        if (filterTabs) {
+            filterTabs.addEventListener('click', function (e) {
+                var btn = e.target.closest('.filter-tab');
+                if (!btn) return;
+                filterTabs.querySelectorAll('.filter-tab').forEach(function (t) { t.classList.remove('is-active'); });
+                btn.classList.add('is-active');
+                activeFilter = btn.getAttribute('data-filter');
+                applyFilters();
+            });
+        }
+    </script>
 
 </body>
-
 </html>

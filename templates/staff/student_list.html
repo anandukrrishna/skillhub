@@ -1,39 +1,591 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Students</title>
+    <title>View Students — SkillHub</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+        :root {
+            --bg: #F4F5F7;
+            --surface: #FFFFFF;
+            --ink: #1B1D22;
+            --ink-soft: #5B5F6B;
+            --ink-faint: #9096A2;
+            --accent: #3B4C9B;
+            --accent-hover: #32407F;
+            --accent-soft: #E9ECF7;
+            --line: #E4E6EC;
+            --line-strong: #CDD1DA;
+            --danger: #B23A3A;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-logo { flex-shrink: 0; display: block; }
+
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+        .role-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 9px;
+            border-radius: 100px;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .logout-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: #FBEFEF;
+            text-decoration: none;
+        }
+
+        /* ---------- page ---------- */
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 28px 48px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 14px;
+        }
+        .back-link:hover { color: var(--accent); text-decoration: none; }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.01em;
+            margin: 0 0 4px;
+        }
+
+        .sub {
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        .count-chip {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-soft);
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            padding: 6px 12px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+        .count-chip b { color: var(--ink); font-weight: 600; }
+
+        /* ---------- controls ---------- */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 9px 12px;
+            max-width: 320px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .search-box svg { color: var(--ink-faint); flex-shrink: 0; }
+        .search-box input {
+            border: none;
+            outline: none;
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--ink);
+            width: 100%;
+            background: transparent;
+        }
+        .search-box input::placeholder { color: var(--ink-faint); }
+
+        /* ---------- table card ---------- */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            overflow: hidden;
+        }
+
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead th {
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-faint);
+            background: #FAFAFB;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+        thead th:first-child { width: 56px; }
+
+        tbody td {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background 0.12s ease; }
+        tbody tr:hover { background: #FAFAFC; }
+
+        .cell-sl {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-faint);
+        }
+
+        .cell-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--accent-soft);
+        }
+
+        .avatar-fallback {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .student-name { font-weight: 600; }
+
+        .mobile-sl {
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--ink-faint);
+            margin-left: auto;
+        }
+
+        .dept-tag {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--ink-soft);
+            background: var(--accent-soft);
+            padding: 3px 9px;
+            border-radius: 100px;
+        }
+
+        .cell-email, .cell-phone {
+            color: var(--ink-soft);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .photo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .photo-link:hover { color: var(--accent-hover); text-decoration: none; }
+        .photo-link svg { flex-shrink: 0; }
+
+        .no-photo {
+            font-size: 12.5px;
+            color: var(--ink-faint);
+            font-style: italic;
+        }
+
+        /* ---------- empty state ---------- */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 64px 24px;
+            color: var(--ink-soft);
+        }
+        .empty-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .empty-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--ink);
+            margin: 0 0 4px;
+        }
+        .empty-desc { font-size: 13px; margin: 0; max-width: 320px; }
+
+        .no-results {
+            display: none;
+            padding: 40px 24px;
+            text-align: center;
+            color: var(--ink-faint);
+            font-size: 13px;
+        }
+
+        @media (max-width: 720px) {
+            .page-head { flex-direction: column; align-items: flex-start; }
+            .search-box { max-width: none; }
+            .page { padding: 24px 16px 36px; }
+            .topbar { padding: 12px 18px; }
+        }
+
+        /*
+          FIX: this used to trigger at max-width: 640px, which left a gap
+          between 641px and ~768px (tablets, split-screen desktop) where the
+          table was too wide for its card but hadn't switched to the
+          stacked mobile layout yet — causing an unwanted horizontal
+          scrollbar. Raising it to 768px closes that gap.
+        */
+        @media (max-width: 768px) {
+            .table-card { background: transparent; border: none; box-shadow: none; overflow: visible; }
+            .table-scroll { overflow-x: visible; }
+
+            #studentTable, #studentTable thead, #studentTable tbody,
+            #studentTable tr, #studentTable td { display: block; width: 100%; }
+
+            #studentTable thead { position: absolute; left: -9999px; }
+
+            #studentTable tbody tr {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: var(--radius-lg);
+                box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+                padding: 4px 16px;
+                margin-bottom: 12px;
+            }
+            #studentTable tbody tr:hover { background: var(--surface); }
+            #studentTable tbody tr:last-child { margin-bottom: 0; }
+
+            #studentTable tbody td {
+                border-bottom: 1px solid var(--line);
+                padding: 11px 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                text-align: right;
+            }
+            #studentTable tbody td:last-child { border-bottom: none; }
+
+            #studentTable td[data-label]:not([data-label=""])::before {
+                content: attr(data-label);
+                font-family: var(--font-mono);
+                font-size: 10.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--ink-faint);
+                flex-shrink: 0;
+                text-align: left;
+            }
+
+            #studentTable td.cell-name-td {
+                justify-content: flex-start;
+                padding: 14px 0 11px;
+            }
+            #studentTable .cell-name { width: 100%; }
+            #studentTable .mobile-sl { display: inline-block; }
+
+            #studentTable .cell-email,
+            #studentTable .cell-phone { text-align: right; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { animation: page-in 0.35s ease both; }
+        body.page-leave { animation: page-out 0.22s ease forwards; }
+        @keyframes page-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+    </style>
 </head>
-
 <body>
-    <h2>View Students</h2>
 
-    <table border="1">
-        <tr>
-            <th>Sl No</th>
-            <th>Name</th>
-            <th>Department</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Photo</th>
-        </tr>
+    <div class="topbar">
+        <div class="brand">
+            <svg class="brand-logo" width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            SkillHub
+        </div>
 
-        {% for i in student %}
+        <div class="topbar-right">
+            <span class="role-badge">Staff</span>
+            <a href="/" class="logout-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </a>
+        </div>
+    </div>
 
-        <tr>
-            <td>{{forloop.counter}}</td>
-            <td>{{ i.name }}</td>
-            <td>{{ i.departmentid.name }}</td>
-            <td>{{ i.email }}</td>
-            <td>{{ i.phone }}</td>
-            <td><a href="{{i.photo.url}}">View Photo</a></td>
-        </tr>
+    <div class="page">
 
-        {% endfor %}
+        <a href="/StaffHome" class="back-link">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Home
+        </a>
 
-    </table>
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Students</div>
+                <h1>View Students</h1>
+                <p class="sub">Browse the list of registered students.</p>
+            </div>
+            {% if student %}
+            <span class="count-chip"><b>{{ student|length }}</b> registered</span>
+            {% endif %}
+        </div>
+
+        {% if student %}
+        <div class="controls">
+            <div class="search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="studentSearch" placeholder="Search by name or department…">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="table-card">
+
+            {% if student %}
+            <div class="table-scroll">
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>Sl No</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Photo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in student %}
+                        <tr data-search="{{ i.name|lower }} {{ i.departmentid.name|lower }}">
+                            <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
+                            <td class="cell-name-td" data-label="">
+                                <div class="cell-name">
+                                    {% if i.photo %}
+                                    <img class="avatar" src="{{ i.photo.url }}" alt="">
+                                    {% else %}
+                                    <div class="avatar-fallback">{{ i.name|slice:":1" }}</div>
+                                    {% endif %}
+                                    <span class="student-name">{{ i.name }}</span>
+                                    <span class="mobile-sl">#{{ forloop.counter }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Department"><span class="dept-tag">{{ i.departmentid.name }}</span></td>
+                            <td class="cell-email" data-label="Email">{{ i.email }}</td>
+                            <td class="cell-phone" data-label="Phone">{{ i.phone }}</td>
+                            <td data-label="Photo">
+                                {% if i.photo %}
+                                <a class="photo-link" href="{{ i.photo.url }}" target="_blank" rel="noopener">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    View Photo
+                                </a>
+                                {% else %}
+                                <span class="no-photo">No photo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="no-results" id="noResults">No students match your search.</div>
+            </div>
+
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <p class="empty-title">No students yet</p>
+                <p class="empty-desc">Once students register and are approved, they'll show up here.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('a');
+            if (!a || !a.href) return;
+            var url = new URL(a.href, window.location.href);
+            if (url.origin !== window.location.origin || a.target === '_blank') return;
+            e.preventDefault();
+            document.body.classList.add('page-leave');
+            setTimeout(function () { window.location.href = a.href; }, 200);
+        });
+
+        var searchInput = document.getElementById('studentSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                var q = this.value.trim().toLowerCase();
+                var rows = document.querySelectorAll('#studentTable tbody tr');
+                var visibleCount = 0;
+                rows.forEach(function (row) {
+                    var match = row.getAttribute('data-search').indexOf(q) !== -1;
+                    row.style.display = match ? '' : 'none';
+                    if (match) visibleCount++;
+                });
+                var noResults = document.getElementById('noResults');
+                if (noResults) noResults.style.display = (visibleCount === 0 && q !== '') ? 'block' : 'none';
+            });
+        }
+    </script>
+
 </body>
-
 </html>
