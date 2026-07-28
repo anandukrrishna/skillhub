@@ -22,6 +22,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('',Login.as_view(),name='login'),
+    path('Logout',Logout.as_view(),name='logout'),
 
     path('Register',Register.as_view(),name='register'),
 

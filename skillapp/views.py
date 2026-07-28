@@ -3,6 +3,8 @@ from django.shortcuts import redirect, render
 from django.views import View
 from .forms import *
 from .models import *
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 
 # your views are here.
 
@@ -34,18 +36,31 @@ class Login(View):
         except LoginTable.DoesNotExist:
             return HttpResponse('''<script>alert('Invalid Credentials');window.location='/'</script>''')
 # ------------------------------------------------------------------------------------         
+class Logout(View):
+    def get(self, request):
+        print('-----test print----------------')
+        request.session.flush()  #remove session data
+        return redirect('/')
+# ------------------------------------------------------------------------------------         
 class Register(View):
     def get(self, request):
         return render(request, 'auth/register.html')
 
 # -----admin-----
 
+@method_decorator(never_cache, name='dispatch')
 class AdminHome(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+            return redirect('/')
         return render(request, 'administration/home.html')
 # ------------------------------------------------------------------------------------            
+
+@method_decorator(never_cache, name='dispatch')
 class AddDepartment(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'administration/department_add.html')
     
     def post(self,request):
@@ -54,16 +69,25 @@ class AddDepartment(View):
             d.save()
             return redirect('/ManageDepartment')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class ManageDepartment(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=DepartmentTable.objects.all()
         return render(request, 'administration/department_manage.html',{'department':c})
 # ------------------------------------------------------------------------------------        
+
+@method_decorator(never_cache, name='dispatch')
 class ManageStudents(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=StudentTable.objects.all()
         return render(request, 'administration/student_manage.html',{'student':c})
 # ------------------------------------------------------------------------------------      
+
 class AcceptStudent(View):
     def get(self, request,id):
         c=StudentTable.objects.get(id=id)
@@ -71,6 +95,7 @@ class AcceptStudent(View):
         c.loginid.save()
         return redirect('/ManageStudents')
 # ------------------------------------------------------------------------------------      
+
 class RejectStudent(View):
     def get(self, request,id):
         c=StudentTable.objects.get(id=id)
@@ -78,8 +103,12 @@ class RejectStudent(View):
         c.loginid.save()
         return redirect('/ManageStudents')
 # ------------------------------------------------------------------------------------    
+
+@method_decorator(never_cache, name='dispatch')
 class AddStaff(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=DepartmentTable.objects.all()
         return render(request, 'administration/staff_add.html',{'department':c})
     
@@ -92,13 +121,21 @@ class AddStaff(View):
             reg.save()
             return redirect('/ManageStaff')
 # ------------------------------------------------------------------------------------                   
+
+@method_decorator(never_cache, name='dispatch')
 class ManageStaff(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=StaffTable.objects.all()
         return render(request, 'administration/staff_manage.html',{'staff':c})
 # ------------------------------------------------------------------------------------       
+
+@method_decorator(never_cache, name='dispatch')
 class EditStaff(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         staff = StaffTable.objects.get(id=id)
         department = DepartmentTable.objects.all()
 
@@ -114,14 +151,19 @@ class EditStaff(View):
             d.save()
             return redirect('/ManageStaff')   
 # ------------------------------------------------------------------------------------          
+
 class DeleteStaff(View):
     def get(self,request,id):
         c=StaffTable.objects.get(id=id)
         c.delete()
         return redirect('/ManageStaff')
 # ------------------------------------------------------------------------------------        
+
+@method_decorator(never_cache, name='dispatch')
 class ManageCompany(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=CompanyTable.objects.all()
         return render(request, 'administration/company_manage.html',{'company':c})
 # ------------------------------------------------------------------------------------     
@@ -139,18 +181,30 @@ class RejectCompany(View):
         c.loginid.save()
         return redirect('/ManageCompany')
 # ------------------------------------------------------------------------------------      
+
+@method_decorator(never_cache, name='dispatch')
 class AdminViewProjects(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=ProjectTable.objects.all()
         return render(request, 'administration/project_list.html',{'project':c})
 # ------------------------------------------------------------------------------------          
+
+@method_decorator(never_cache, name='dispatch')
 class ViewComplaints(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=ComplaintTable.objects.all()
         return render(request, 'administration/complaint_list.html',{'complaint':c})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class ReplyComplaint(View):
     def get(self, request,id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=ComplaintTable.objects.get(id=id)
         return render(request, 'administration/complaint_reply.html', {'complaint': c})
     def post(self,request,id):
@@ -176,17 +230,31 @@ class StudentRegistration(View):
             reg.save()
             return redirect('/')
 # ------------------------------------------------------------------------------------ 
+
+@method_decorator(never_cache, name='dispatch')
 class StudentHome(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'student/home.html')
 # ------------------------------------------------------------------------------------ 
+
+@method_decorator(never_cache, name='dispatch')
 class StudentViewProfile(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c = StudentTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'student/profile_view.html', {'student': c})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StudentUpdateProfile(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         student = StudentTable.objects.get(id=id)
         department = DepartmentTable.objects.all()
         return render(request, 'student/profile_update.html',{
@@ -204,8 +272,12 @@ class StudentUpdateProfile(View):
             d.save()
             return redirect('/StudentViewProfile')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StudentChangePassword(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'student/password_change.html')
     
     def post(self, request):
@@ -248,8 +320,12 @@ class StudentChangePassword(View):
             </script>
         """)
 # ------------------------------------------------------------------------------------ 
+
+@method_decorator(never_cache, name='dispatch')
 class AddProject(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'student/project_add.html')
     
     def post(self,request):
@@ -262,8 +338,12 @@ class AddProject(View):
             reg.save()
             return redirect('/StudentManageProjects')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StudentManageProjects(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=ProjectTable.objects.all()
         return render(request, 'student/project_manage.html',{'project':c})
 # ------------------------------------------------------------------------------------     
@@ -273,8 +353,12 @@ class DeleteProject(View):
         c.delete()
         return redirect('/StudentManageProjects')   
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class ViewCompanyRequests(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         student = StudentTable.objects.get(loginid__id=request.session['user_id'])
         requests = ConferenceRequestTable.objects.filter(projectid__studentid=student)
         return render(request, 'student/company_requests.html', {'requests': requests})
@@ -286,8 +370,12 @@ class AcceptConferenceRequest(View):
         obj.save()
         return redirect('/ViewCompanyRequests')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StudentConferenceHistory(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         student = StudentTable.objects.get(loginid__id=request.session['user_id'])
         requests = ConferenceRequestTable.objects.filter(projectid__studentid=student).order_by('-created_date')
         return render(request, 'student/conference_history.html', {'requests': requests})
@@ -299,13 +387,21 @@ class RejectConferenceRequest(View):
         obj.save()
         return redirect('/ViewCompanyRequests')
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class StudentViewFeedback(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=FeedbackTable.objects.all()
         return render(request, 'student/feedback_view.html',{'feedback':c})
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class StudentSendComplaint(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         student=StudentTable.objects.get(loginid__id=request.session['user_id'])
         c = ComplaintTable.objects.filter(studentid=student)
         return render(request, 'student/complaint_send.html',{'complaint':c})
@@ -321,17 +417,28 @@ class StudentSendComplaint(View):
 
 # -----staff-----
 
+@method_decorator(never_cache, name='dispatch')
 class StaffHome(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'staff/home.html')
 # ------------------------------------------------------------------------------------ 
+
+@method_decorator(never_cache, name='dispatch')
 class StaffViewProfile(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=StaffTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'staff/profile_view.html',{'staff':c})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StaffUpdateProfile(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         staff = StaffTable.objects.get(id=id)
         department = DepartmentTable.objects.all()
         return render(request, 'staff/profile_update.html',{
@@ -349,8 +456,12 @@ class StaffUpdateProfile(View):
             d.save()
             return redirect('/StaffViewProfile')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StaffChangePassword(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'staff/password_change.html')
     
     def post(self, request):
@@ -392,18 +503,30 @@ class StaffChangePassword(View):
             </script>
         """)
 # ------------------------------------------------------------------------------------ 
+
+@method_decorator(never_cache, name='dispatch')
 class StaffViewStudents(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=StudentTable.objects.all()
         return render(request, 'staff/student_list.html',{'student':c})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class StaffViewStudentProjects(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c=ProjectTable.objects.all()
         return render(request, 'staff/project_list.html',{'project':c})
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class VerifyStudentProject(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c = ProjectTable.objects.get(id=id)
         return render(request, 'staff/project_verify.html',{'project':c})
 # ------------------------------------------------------------------------------------      
@@ -423,8 +546,12 @@ class RejectProject(View):
         # return redirect('/VerifyStudentProject') option2
         return redirect(f'/VerifyStudentProject/{id}')
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class AddCreditPoints(View):
     def get(self, request,id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c = ProjectTable.objects.get(id=id)
         return render(request, 'staff/project_credits.html',{'project':c})
     
@@ -435,8 +562,12 @@ class AddCreditPoints(View):
         d.save()
         return redirect('project_credits',id=id)
 # ----------------------------------------------------------------------------  
+
+@method_decorator(never_cache, name='dispatch')
 class SendProjectFeedback(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         project = ProjectTable.objects.get(id=id)
         feedback_obj = FeedbackTable.objects.filter(projectid__id=project.id).first()
         if feedback_obj:
@@ -469,17 +600,29 @@ class CompanyRegistration(View):
             reg.save()
             return redirect('/')
 # ----------------------------------------------------------------------------
+
+@method_decorator(never_cache, name='dispatch')
 class CompanyHome(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'company/home.html')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class CompanyViewProfile(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         c = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         return render(request, 'company/profile_view.html',{'company':c})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class CompanyUpdateProfile(View):
     def get(self, request,id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         company = CompanyTable.objects.get(id=id)
         return render(request, 'company/profile_update.html',{'company':company})
     
@@ -493,8 +636,12 @@ class CompanyUpdateProfile(View):
             d.save()
             return redirect('/CompanyViewProfile')
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class CompanyChangePassword(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         return render(request, 'company/password_change.html')
 
     def post(self, request):
@@ -536,6 +683,31 @@ class CompanyChangePassword(View):
             </script>
         """)
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
+class CompanyViewProjects(View):
+    def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
+        company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
+        projects = ProjectTable.objects.filter(status='Verified')
+        for project in projects:
+            project.is_shortlisted = ShortlistTable.objects.filter(
+                companyid=company,
+                projectid=project,
+                status="shortlisted"
+            ).exists()
+        return render(request, 'company/project_list.html', {'project': projects})
+# ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
+class ManageShortlist(View):
+    def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
+        c=ShortlistTable.objects.filter(companyid__loginid__id=request.session['user_id'],status="shortlisted")
+        return render(request, 'company/shortlist_manage.html',{'shortlisted':c})
+# ------------------------------------------------------------------------------------   
 class Shortlist(View):
     def post(self, request, id):
         obj1 = ProjectTable.objects.get(id=id)
@@ -559,23 +731,7 @@ class Shortlist(View):
 
         return redirect('/ManageShortlist')
 # ------------------------------------------------------------------------------------   
-class CompanyViewProjects(View):
-    def get(self, request):
-        company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
-        projects = ProjectTable.objects.filter(status='Verified')
-        for project in projects:
-            project.is_shortlisted = ShortlistTable.objects.filter(
-                companyid=company,
-                projectid=project,
-                status="shortlisted"
-            ).exists()
-        return render(request, 'company/project_list.html', {'project': projects})
-# ------------------------------------------------------------------------------------   
-class ManageShortlist(View):
-    def get(self, request):
-        c=ShortlistTable.objects.filter(companyid__loginid__id=request.session['user_id'],status="shortlisted")
-        return render(request, 'company/shortlist_manage.html',{'shortlisted':c})
-# ------------------------------------------------------------------------------------   
+
 class DeleteShortlist(View):
     def get(self, request, id):
         shortlist = ShortlistTable.objects.get(id=id)
@@ -583,14 +739,22 @@ class DeleteShortlist(View):
         shortlist.save(update_fields=["status"])
         return redirect('/ManageShortlist') 
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class CompanyConferenceHistory(View):
     def get(self, request):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         company = CompanyTable.objects.get(loginid__id=request.session['user_id'])
         requests = ConferenceRequestTable.objects.filter(companyid=company).order_by('-created_date')
         return render(request, 'company/conference_history.html', {'requests': requests})
 # ------------------------------------------------------------------------------------   
+
+@method_decorator(never_cache, name='dispatch')
 class SendConferenceRequest(View):
     def get(self, request, id):
+        if 'user_id' not in request.session:
+                    return redirect('/')
         project = ProjectTable.objects.get(id=id)
         return render(request, 'company/conference_request.html', {'project': project})
 
