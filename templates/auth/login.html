@@ -25,6 +25,7 @@
             --font-body: 'Inter', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
             --radius: 10px;
+            --radius-lg: 16px;
         }
 
         * { box-sizing: border-box; }
@@ -55,41 +56,62 @@
             outline-offset: 2px;
         }
 
-        .sr-only {
-            position: absolute;
-            width: 1px; height: 1px;
-            padding: 0; margin: -1px;
-            overflow: hidden;
-            clip: rect(0,0,0,0);
-            white-space: nowrap;
-            border: 0;
+        /* ---------- layout ---------- */
+        .wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
         }
 
-        /* status pills, shown on the brand panel */
-        .pill {
-            display: inline-flex;
+        .auth-card {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+        .brand-logo { flex-shrink: 0; display: block; }
+
+        .card-head { text-align: center; margin-bottom: 24px; }
+
+        .eyebrow {
             font-family: var(--font-mono);
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 4px 10px 4px 8px;
-            border-radius: 999px;
-            white-space: nowrap;
-            background: rgba(255, 255, 255, 0.12);
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 8px;
         }
-        .pill::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: currentColor;
-            flex-shrink: 0;
+
+        .card-head h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
         }
-        .pill--pending { color: #F3C892; }
-        .pill--verified { color: #A9E0C4; }
-        .pill--rejected { color: #F1AEAE; }
+
+        .card-sub {
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        /* ---------- card ---------- */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 2px rgba(27,29,34,0.04);
+            padding: 26px;
+        }
 
         /* error banner */
         .alert {
@@ -109,12 +131,24 @@
 
         /* fields */
         .field { display: flex; flex-direction: column; gap: 6px; }
-        .field + .field { margin-top: 18px; }
+        .field + .field { margin-top: 16px; }
+
+        .field-label-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
 
         .field label {
             font-size: 12.5px;
             font-weight: 600;
             color: var(--ink-soft);
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
         }
 
         .field-input-wrap {
@@ -136,16 +170,17 @@
             padding: 10px 12px 10px 38px;
             border: 1px solid var(--line-strong);
             border-radius: var(--radius);
-            background: var(--surface);
+            background: var(--bg);
             color: var(--ink);
             width: 100%;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
         .field input::placeholder { color: var(--ink-faint); }
         .field input:hover { border-color: #B9BEC9; }
         .field input:focus {
             outline: none;
             border-color: var(--accent);
+            background: var(--surface);
             box-shadow: 0 0 0 3px var(--accent-soft);
         }
         .field input.has-error {
@@ -171,98 +206,9 @@
         }
         .toggle-visibility:hover { color: var(--ink-soft); background: var(--bg); }
 
-        /* auth split layout */
-        .auth {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 1.1fr 1fr;
-        }
-
-        .auth__panel {
-            background: var(--accent);
-            background-image: radial-gradient(circle at 15% 85%, rgba(255,255,255,0.06), transparent 45%);
-            color: #fff;
-            padding: 48px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .auth__brand {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .auth__brand .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #fff;
-            display: inline-block;
-        }
-
-        
-
-        .auth__panel-copy { max-width: 420px; }
-
-        .auth__eyebrow {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: rgba(255, 255, 255, 0.65);
-            margin-bottom: 16px;
-        }
-
-        .auth__panel-copy h1 {
-            font-size: 34px;
-            line-height: 1.15;
-            color: #fff;
-            margin-bottom: 16px;
-        }
-
-        .auth__panel-copy p {
-            color: rgba(255, 255, 255, 0.78);
-            font-size: 14.5px;
-            line-height: 1.6;
-            max-width: 36ch;
-            margin: 0;
-        }
-
-        .auth__status-row { display: flex; gap: 10px; flex-wrap: wrap; }
-
-        .auth__form-side {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-        }
-
-        .auth__card { width: 100%; max-width: 360px; }
-
-        .auth__eyebrow-form {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--accent);
-            margin-bottom: 8px;
-        }
-
-        .auth__title { font-size: 26px; margin-bottom: 4px; }
-
-        .auth__sub {
-            color: var(--ink-soft);
-            font-size: 13.5px;
-            margin: 4px 0 24px;
-        }
-
-        .auth__submit {
+        .submit-btn {
             width: 100%;
-            margin-top: 26px;
+            margin-top: 22px;
             font-size: 14px;
             font-weight: 600;
             padding: 12px;
@@ -277,9 +223,9 @@
             gap: 8px;
             transition: background 0.15s ease, transform 0.08s ease;
         }
-        .auth__submit:hover { background: var(--accent-hover); }
-        .auth__submit:active { transform: scale(0.98); }
-        .auth__submit:disabled {
+        .submit-btn:hover { background: var(--accent-hover); }
+        .submit-btn:active { transform: scale(0.98); }
+        .submit-btn:disabled {
             opacity: 0.7;
             cursor: default;
             transform: none;
@@ -294,47 +240,18 @@
             display: none;
             animation: spin 0.6s linear infinite;
         }
-        .auth__submit.is-loading .spinner { display: inline-block; }
-        .auth__submit.is-loading .submit-label { opacity: 0.85; }
+        .submit-btn.is-loading .spinner { display: inline-block; }
+        .submit-btn.is-loading .submit-label { opacity: 0.85; }
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .auth__divider {
-            display: flex;
-            align-items: center;
+        .footer-note {
             text-align: center;
-            color: var(--ink-faint);
-            font-size: 12px;
-            margin: 26px 0 18px;
-        }
-        .auth__divider::before,
-        .auth__divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--line);
-        }
-        .auth__divider span { padding: 0 12px; }
-
-        .auth__register-btn {
-            display: block;
-            width: 100%;
-            text-align: center;
-            padding: 11px;
-            box-sizing: border-box;
+            margin-top: 22px;
             font-size: 13px;
-            font-weight: 500;
-            border-radius: var(--radius);
-            border: 1px solid var(--line-strong);
-            background: var(--surface);
-            color: var(--ink);
-            transition: background 0.15s ease, border-color 0.15s ease;
+            color: var(--ink-soft);
         }
-        .auth__register-btn:hover {
-            background: #FBFBFC;
-            border-color: #B9BEC9;
-            text-decoration: none;
-        }
+        .footer-note a { font-weight: 600; }
 
         @media (prefers-reduced-motion: reduce) {
             * { transition: none !important; animation: none !important; }
@@ -356,60 +273,45 @@
             to { opacity: 0; transform: translateY(-8px); }
         }
 
-        @media (max-width: 860px) {
-            .auth { grid-template-columns: 1fr; }
-            .auth__panel { display: none; }
-            .auth__form-side { padding: 24px; background: var(--bg); }
-        }
-
         @media (max-width: 400px) {
-            .auth__card { max-width: 100%; }
-            .auth__title { font-size: 22px; }
+            .card { padding: 20px; }
+            .card-head h1 { font-size: 21px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="auth">
-        <div class="auth__panel">
-            <div class="auth__brand">
-                <svg class="brand-logo" width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
-                <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
-                <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
-                <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
-                <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
-                <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
-                <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
-                <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
-                <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
-                <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </svg>
-             SkillHub</div>
+    <div class="wrap">
+        <div class="auth-card">
 
-            <div class="auth__panel-copy">
-                <div class="auth__eyebrow">Student · Staff · Company · Admin</div>
-                <h1>Where projects meet<br>opportunity.</h1>
-                <p>One place to submit work, get it verified, and connect with companies looking for talent.</p>
+            <div class="brand">
+                <svg class="brand-logo" width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="17" cy="17" r="16" fill="var(--accent-soft)"/>
+                    <line x1="17" y1="17" x2="17" y2="6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="17" y1="17" x2="26.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="17" y1="17" x2="26.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="17" y1="17" x2="17" y2="28" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="17" y1="17" x2="7.5" y2="22.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="17" y1="17" x2="7.5" y2="11.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="17" cy="6" r="2.2" fill="var(--accent)"/>
+                    <circle cx="26.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                    <circle cx="26.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                    <circle cx="17" cy="28" r="2.2" fill="var(--accent)"/>
+                    <circle cx="7.5" cy="22.5" r="2.2" fill="var(--accent)"/>
+                    <circle cx="7.5" cy="11.5" r="2.2" fill="var(--accent)"/>
+                    <circle cx="17" cy="17" r="3.6" fill="var(--accent)"/>
+                    <path d="M15.3 17.1l1.2 1.2 2.4-2.6" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                SkillHub
             </div>
 
-            <div class="auth__status-row">
-                <span class="pill pill--pending">Pending</span>
-                <span class="pill pill--verified">Verified</span>
-                <span class="pill pill--rejected">Rejected</span>
+            <div class="card-head">
+                <div class="eyebrow">Welcome back</div>
+                <h1>Log in to your account</h1>
+                <p class="card-sub">Enter your credentials to continue.</p>
             </div>
-        </div>
 
-        <div class="auth__form-side">
-            <div class="auth__card">
-                <div class="auth__eyebrow-form">Welcome back</div>
-                <h2 class="auth__title">Log in</h2>
-                <p class="auth__sub">Enter your credentials to continue.</p>
+            <div class="card">
 
                 {% if error %}
                 <div class="alert" role="alert">
@@ -430,7 +332,10 @@
                     </div>
 
                     <div class="field">
-                        <label for="id_password">Password</label>
+                        <div class="field-label-row">
+                            <label for="id_password">Password</label>
+                            <a href="/ForgetPassword" class="forgot-link">Forgot password?</a>
+                        </div>
                         <div class="field-input-wrap">
                             <svg class="leading-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                             <input type="password" id="id_password" name="password" placeholder="••••••••" autocomplete="current-password" required style="padding-right:38px;" {% if error %}class="has-error"{% endif %}>
@@ -440,16 +345,16 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="auth__submit" id="submit-btn">
+                    <button type="submit" class="submit-btn" id="submit-btn">
                         <span class="spinner"></span>
                         <span class="submit-label">Log in</span>
                     </button>
                 </form>
 
-                <div class="auth__divider"><span>New here</span></div>
-
-                <a href="/Register" class="auth__register-btn">Create an account</a>
             </div>
+
+            <p class="footer-note">New here? <a href="/Register">Create an account</a></p>
+
         </div>
     </div>
 
@@ -475,7 +380,7 @@
             document.body.classList.add('page-leave');
         });
 
-        // fade out before leaving via any internal link (e.g. "Create an account")
+        // fade out before leaving via any internal link
         document.addEventListener('click', function (e) {
             var a = e.target.closest('a');
             if (!a || !a.href) return;

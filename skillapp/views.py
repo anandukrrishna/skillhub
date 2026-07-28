@@ -1,10 +1,13 @@
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from .forms import *
 from .models import *
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from django.core.mail import send_mail
+from django.shortcuts import redirect
+from django.contrib import messages
 
 # your views are here.
 
@@ -42,6 +45,45 @@ class Logout(View):
         request.session.flush()  #remove session data
         return redirect('/')
 # ------------------------------------------------------------------------------------         
+
+class ForgetPassword(View):
+    def get(self, request):
+        return render(request, 'auth/forget_password.html')
+
+    def post(self, request):
+        email = request.POST.get('email')
+        print("----------------------", email)
+        if not email:
+            messages.error(request, "Email is required.")
+            return redirect('/ForgotPassword')
+
+        # List of user tables to check
+        user_tables = [StudentTable, StaffTable, CompanyTable]
+
+        for table in user_tables:
+            try:
+                user = table.objects.get(email=email)
+                login_obj = get_object_or_404(LoginTable, id=user.loginid.id)
+
+                # Send email (Consider replacing this with a password reset link)
+                send_mail(
+                    'Password Recovery',
+                    f'Your Account Password is: {login_obj.password}',
+                    'anandukrishnavp88@gmail.com',
+                    [email],
+                )
+
+                messages.success(request, f'Password sent to {email}.')
+                return HttpResponse(
+                    '''<script>alert('Mail sent successfully'); window.location="/";</script>'''
+                )
+
+            except table.DoesNotExist:
+                continue  # Check the next table
+
+        messages.error(request, "Invalid Email or Name. Please try again.")
+        return HttpResponse('''<script>alert('Email not found'); window.location="/"</script>''')
+    
 class Register(View):
     def get(self, request):
         return render(request, 'auth/register.html')
