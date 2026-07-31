@@ -159,6 +159,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: auto;
         }
 
         thead th {
@@ -181,7 +182,6 @@
             color: var(--ink);
             border-bottom: 1px solid var(--line);
             vertical-align: middle;
-            white-space: nowrap;
         }
 
         tbody tr:last-child td { border-bottom: none; }
@@ -193,34 +193,53 @@
             font-family: var(--font-mono);
             color: var(--ink-faint);
             font-size: 12.5px;
+            white-space: nowrap;
         }
 
         .truncate {
-            max-width: 180px;
+            max-width: 150px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        .truncate-msg { max-width: 220px; }
+        .truncate-msg { max-width: 190px; }
 
-        .project-name {
+        .primary-line {
             font-weight: 600;
             color: var(--ink);
+            display: block;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .email-cell {
-            color: var(--ink-soft);
-            font-size: 12.5px;
+        .sub-line {
+            display: block;
+            color: var(--ink-faint);
+            font-size: 11.5px;
+            font-weight: 400;
+            margin-top: 2px;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .message-cell {
             color: var(--ink-soft);
+            white-space: nowrap;
         }
 
         .date-cell {
             font-family: var(--font-mono);
             font-size: 12px;
-            color: var(--ink-soft);
+            color: var(--ink);
+            white-space: nowrap;
+        }
+        .date-cell .sub-line {
+            font-family: var(--font-mono);
+            max-width: none;
         }
 
         /* ---------- status badges ---------- */
@@ -284,7 +303,7 @@
                 border-bottom: none;
                 padding: 4px 0;
             }
-            .truncate {
+            .truncate, .primary-line, .sub-line, .message-cell {
                 max-width: none;
                 white-space: normal;
                 overflow: visible;
@@ -371,25 +390,28 @@
                     <tr>
                         <th class="col-index">Sl No</th>
                         <th>Project</th>
+                        <th>Conference &amp; Venue</th>
                         <th>Company</th>
-                        <th>Conference</th>
-                        <th>Conference Date</th>
-                        <th>Venue</th>
                         <th>Status</th>
+                        <th>Dates</th>
                         <th>Message</th>
-                        <th>Email</th>
-                        <th>Request Sent On</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for i in requests %}
                     <tr>
                         <td class="col-index" data-label="Sl No">{{ forloop.counter }}</td>
-                        <td class="project-name truncate" data-label="Project" title="{{ i.projectid.name }}">{{ i.projectid.name }}</td>
-                        <td class="truncate" data-label="Company" title="{{ i.companyid.name }}">{{ i.companyid.name }}</td>
-                        <td class="truncate" data-label="Conference" title="{{ i.conferencename }}">{{ i.conferencename }}</td>
-                        <td class="date-cell" data-label="Conference Date">{{ i.conference_date }}</td>
-                        <td class="truncate" data-label="Venue" title="{{ i.venue }}">{{ i.venue }}</td>
+                        <td class="truncate" data-label="Project" title="{{ i.projectid.name }}">
+                            <span class="primary-line">{{ i.projectid.name }}</span>
+                        </td>
+                        <td data-label="Conference &amp; Venue">
+                            <span class="primary-line" title="{{ i.conferencename }}">{{ i.conferencename }}</span>
+                            <span class="sub-line" title="{{ i.venue }}">{{ i.venue }}</span>
+                        </td>
+                        <td data-label="Company">
+                            <span class="primary-line" title="{{ i.companyid.name }}">{{ i.companyid.name }}</span>
+                            <span class="sub-line" title="{{ i.companyid.email }}">{{ i.companyid.email }}</span>
+                        </td>
                         <td data-label="Status">
                             {% if i.status == "Pending" %}
                             <span class="status status-pending">Pending</span>
@@ -399,9 +421,11 @@
                             <span class="status status-rejected">Rejected</span>
                             {% endif %}
                         </td>
+                        <td class="date-cell" data-label="Dates">
+                            {{ i.conference_date }}
+                            <span class="sub-line">Sent {{ i.created_date }}</span>
+                        </td>
                         <td class="message-cell truncate truncate-msg" data-label="Message" title="{{ i.message }}">{{ i.message|truncatechars:30 }}</td>
-                        <td class="email-cell truncate" data-label="Email" title="{{ i.companyid.email }}">{{ i.companyid.email }}</td>
-                        <td class="date-cell" data-label="Request Sent On">{{ i.created_date }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

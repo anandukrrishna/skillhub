@@ -59,7 +59,7 @@ class ProjectTable(models.Model):
     description=models.CharField(max_length=1000, blank=True, null=True)
     date=models.DateField(auto_now=True,blank=True, null=True)
     file=models.FileField(upload_to='project_files/',blank=True, null=True)
-    status=models.CharField(max_length=20,blank=True,null=True) #  default='pending'
+    status=models.CharField(max_length=20,blank=True,null=True,default='pending')
     credit=models.CharField(max_length=10,blank=True,null=True,default='pending')
 
 # -----complaint-----

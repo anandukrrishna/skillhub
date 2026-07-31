@@ -101,7 +101,7 @@
 
         /* ---------- page ---------- */
         .page {
-            max-width: 900px;
+            max-width: 1120px;
             margin: 0 auto;
             padding: 32px 28px 48px;
         }
@@ -222,14 +222,14 @@
             letter-spacing: 0.06em;
             color: var(--ink-faint);
             background: #FAFAFB;
-            padding: 12px 20px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--line);
             white-space: nowrap;
         }
         thead th:first-child { width: 56px; }
 
         tbody td {
-            padding: 12px 20px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--line);
             color: var(--ink);
             vertical-align: middle;
@@ -284,6 +284,10 @@
             margin-left: auto;
         }
 
+        /* Pills should never wrap — a two-line badge breaks the pill shape
+           and makes that row taller than its neighbors. Keep the label on
+           one line and let the column grow to fit the longest department
+           name instead. */
         .dept-tag {
             display: inline-block;
             font-size: 12px;
@@ -291,11 +295,19 @@
             background: var(--accent-soft);
             padding: 3px 9px;
             border-radius: 100px;
+            white-space: nowrap;
         }
 
         .cell-email, .cell-phone {
             color: var(--ink-soft);
             font-variant-numeric: tabular-nums;
+        }
+
+        .cell-email {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .photo-link {
@@ -305,6 +317,7 @@
             font-size: 12.5px;
             font-weight: 600;
             color: var(--accent);
+            white-space: nowrap;
         }
         .photo-link:hover { color: var(--accent-hover); text-decoration: none; }
         .photo-link svg { flex-shrink: 0; }
@@ -313,6 +326,7 @@
             font-size: 12.5px;
             color: var(--ink-faint);
             font-style: italic;
+            white-space: nowrap;
         }
 
         /* ---------- empty state ---------- */
@@ -527,13 +541,13 @@
                                 </div>
                             </td>
                             <td data-label="Department"><span class="dept-tag">{{ i.departmentid.name }}</span></td>
-                            <td class="cell-email" data-label="Email">{{ i.email }}</td>
+                            <td class="cell-email" data-label="Email" title="{{ i.email }}">{{ i.email }}</td>
                             <td class="cell-phone" data-label="Phone">{{ i.phone }}</td>
                             <td data-label="Photo">
                                 {% if i.photo %}
                                 <a class="photo-link" href="{{ i.photo.url }}" target="_blank" rel="noopener">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                                    View Photo
+                                    View
                                 </a>
                                 {% else %}
                                 <span class="no-photo">No photo</span>

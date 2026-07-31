@@ -112,6 +112,22 @@ urlpatterns = [
     path('SendConferenceRequest/<int:id>',SendConferenceRequest.as_view(),name='conference_request'),
     # ----------------------------------------------------------------------------
     path('CompanyConferenceHistory',CompanyConferenceHistory.as_view(),name='conference_history'),
-    
-    
+
+    # -----api-----
+    path('LoginAPI', LoginAPI.as_view(), name='login_api'),
+    path('RegisterStudentAPI', RegisterStudentAPI.as_view(), name='register_student_api'),
+    path('StudentViewProfileAPI/<int:id>', StudentViewProfileAPI.as_view(), name='student_profile_api'),
+    path('StudentUpdateProfileAPI/<int:id>',StudentUpdateProfileAPI.as_view(),name='student_update_profile_api'),
+    path('StudentChangePasswordAPI/<int:id>',StudentChangePasswordAPI.as_view(),name='student_change_password_api'),
+    path('StudentManageProjectsAPI/<int:id>', StudentManageProjectsAPI.as_view(), name='student_projects_api'),
+    path('AddProjectAPI/<int:id>', AddProjectAPI.as_view(), name='add_project_api'),
+    path('DeleteProjectAPI/<int:id>',DeleteProjectAPI.as_view(),name='delete_project_api'),
+    path('ViewCompanyRequestsAPI/<int:id>', ViewCompanyRequestsAPI.as_view(), name='student_company_requests_api'),
+    path('AcceptConferenceRequestAPI/<int:id>',AcceptConferenceRequestAPI.as_view(),name='accept_conference_api'),
+    path('RejectConferenceRequestAPI/<int:id>',RejectConferenceRequestAPI.as_view(),name='reject_conference_api'),
+    path('StudentConferenceHistory/<int:id>', StudentConferenceHistoryAPI.as_view(), name='student_conference_history_api'),
+    path('StudentViewFeedbackAPI/<int:id>', StudentViewFeedbackAPI.as_view(), name='student_feedback_api'),
+    path('StudentSendandViewComplaintAPI/<int:id>', StudentSendandViewComplaintAPI.as_view(), name='student_complaint_api'),
+   
+
 ]

@@ -173,6 +173,13 @@
             box-shadow: 0 1px 2px rgba(27,29,34,0.04);
         }
 
+        /* Safety-net scroller: keeps the table contained on any viewport
+           between the mobile stacked breakpoint and very narrow desktops,
+           instead of letting content clip past the page edge. */
+        .table-scroll {
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -215,7 +222,7 @@
         }
 
         .truncate {
-            max-width: 200px;
+            max-width: 160px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -224,11 +231,21 @@
         .company-name {
             font-weight: 600;
             color: var(--ink);
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .email-cell {
-            color: var(--ink-soft);
-            font-size: 12.5px;
+            display: block;
+            color: var(--ink-faint);
+            font-size: 11.5px;
+            font-weight: 400;
+            margin-top: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .date-cell {
@@ -275,7 +292,7 @@
             gap: 4px;
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 10px;
+            padding: 6px 9px;
             border-radius: var(--radius);
             border: 1px solid transparent;
             transition: background 0.15s ease, border-color 0.15s ease;
@@ -311,7 +328,8 @@
             margin: 0;
         }
 
-        @media (max-width: 800px) {
+        @media (max-width: 860px) {
+            .table-scroll { overflow-x: visible; }
             thead { display: none; }
             table, tbody, tr, td { display: block; width: 100%; }
             tbody tr {
@@ -322,8 +340,13 @@
                 border-bottom: none;
                 padding: 4px 0;
             }
-            .truncate {
+            .truncate, .company-name {
                 max-width: none;
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+            .email-cell {
                 white-space: normal;
                 overflow: visible;
                 text-overflow: clip;
@@ -405,12 +428,12 @@
 
         <div class="table-card">
             {% if requests %}
+            <div class="table-scroll">
             <table>
                 <colgroup>
                     <col class="c-index">
                     <col class="c-company">
                     <col class="c-conf">
-                    <col class="c-email">
                     <col class="c-venue">
                     <col class="c-date">
                     <col class="c-status">
@@ -421,7 +444,6 @@
                         <th class="col-index">Sl No</th>
                         <th>Company</th>
                         <th>Conference</th>
-                        <th>Email</th>
                         <th>Venue</th>
                         <th>Date</th>
                         <th>Status</th>
@@ -432,9 +454,11 @@
                     {% for i in requests %}
                     <tr>
                         <td class="col-index" data-label="Sl No">{{ forloop.counter }}</td>
-                        <td class="company-name truncate" data-label="Company" title="{{ i.companyid.name }}">{{ i.companyid.name }}</td>
+                        <td data-label="Company">
+                            <span class="company-name" title="{{ i.companyid.name }}">{{ i.companyid.name }}</span>
+                            <span class="email-cell" title="{{ i.companyid.email }}">{{ i.companyid.email }}</span>
+                        </td>
                         <td class="truncate" data-label="Conference" title="{{ i.conferencename }}">{{ i.conferencename }}</td>
-                        <td class="email-cell truncate" data-label="Email" title="{{ i.companyid.email }}">{{ i.companyid.email }}</td>
                         <td class="truncate" data-label="Venue" title="{{ i.venue }}">{{ i.venue }}</td>
                         <td class="date-cell" data-label="Date">{{ i.conference_date }}</td>
                         <td data-label="Status">
@@ -464,6 +488,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <div class="empty-state">
                 <div class="empty-icon">
