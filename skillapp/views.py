@@ -1,4 +1,4 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, request
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from .forms import *
@@ -13,6 +13,7 @@ from django.contrib import messages
 
 # -----auth-----
 
+@method_decorator(never_cache, name='dispatch')
 class Login(View):
 
     def get(self, request):
@@ -389,9 +390,10 @@ class StudentManageProjects(View):
 
     def get(self, request):
         if 'user_id' not in request.session:
-                    return redirect('/')
-        c=ProjectTable.objects.all()
-        return render(request, 'student/project_manage.html',{'project':c})
+            return redirect('/')
+        student = StudentTable.objects.get(loginid__id=request.session['user_id'])
+        c = ProjectTable.objects.filter(studentid=student)
+        return render(request, 'student/project_manage.html', {'project': c})
 # ------------------------------------------------------------------------------------     
 class DeleteProject(View):
 
@@ -441,9 +443,10 @@ class StudentViewFeedback(View):
 
     def get(self, request):
         if 'user_id' not in request.session:
-                    return redirect('/')
-        c=FeedbackTable.objects.all()
-        return render(request, 'student/feedback_view.html',{'feedback':c})
+            return redirect('/')
+        student = StudentTable.objects.get(loginid__id=request.session['user_id'])
+        c = FeedbackTable.objects.filter(projectid__studentid=student)
+        return render(request, 'student/feedback_view.html', {'feedback': c})
 # ----------------------------------------------------------------------------
 @method_decorator(never_cache, name='dispatch')
 class StudentSendComplaint(View):
@@ -558,9 +561,10 @@ class StaffViewStudents(View):
 
     def get(self, request):
         if 'user_id' not in request.session:
-                    return redirect('/')
-        c=StudentTable.objects.all()
-        return render(request, 'staff/student_list.html',{'student':c})
+            return redirect('/')
+        staff = StaffTable.objects.get(loginid__id=request.session['user_id'])
+        c = StudentTable.objects.filter(departmentid=staff.departmentid)
+        return render(request, 'staff/student_list.html', {'student': c})
 # ------------------------------------------------------------------------------------   
 @method_decorator(never_cache, name='dispatch')
 class StaffViewStudentProjects(View):

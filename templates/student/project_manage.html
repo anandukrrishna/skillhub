@@ -177,12 +177,13 @@
         }
 
         colgroup .c-index { width: 56px; }
-        colgroup .c-student { width: 14%; }
-        colgroup .c-title { width: 16%; }
-        colgroup .c-desc { width: 26%; }
-        colgroup .c-date { width: 12%; }
-        colgroup .c-file { width: 13%; }
-        colgroup .c-action { width: 13%; }
+        colgroup .c-student { width: 12%; }
+        colgroup .c-title { width: 15%; }
+        colgroup .c-desc { width: 20%; }
+        colgroup .c-date { width: 11%; }
+        colgroup .c-file { width: 11%; }
+        colgroup .c-status { width: 11%; }
+        colgroup .c-action { width: 11%; }
 
         thead th {
             text-align: left;
@@ -246,6 +247,7 @@
             font-size: 12.5px;
             font-weight: 600;
             color: var(--accent);
+            white-space: nowrap;
         }
         .file-link:hover { color: var(--accent-hover); }
 
@@ -272,6 +274,30 @@
             border-color: #EAC9C9;
             text-decoration: none;
         }
+
+        /* ---------- status badge ---------- */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            text-transform: uppercase;
+            padding: 4px 9px;
+            border-radius: 100px;
+            white-space: nowrap;
+        }
+        .status-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .status-pending { color: var(--warn); background: var(--warn-soft); }
+        .status-verified { color: var(--success); background: var(--success-soft); }
+        .status-rejected { color: var(--danger); background: var(--danger-soft); }
 
         /* ---------- empty state ---------- */
         .empty-state {
@@ -400,6 +426,7 @@
                     <col class="c-desc">
                     <col class="c-date">
                     <col class="c-file">
+                    <col class="c-status">
                     <col class="c-action">
                 </colgroup>
                 <thead>
@@ -410,6 +437,7 @@
                         <th>Description</th>
                         <th>Date</th>
                         <th>File</th>
+                        <th>Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -429,6 +457,15 @@
                             </a>
                             {% else %}
                             <span class="file-empty">No file</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Status">
+                            {% if i.status == "Verified" %}
+                            <span class="status-badge status-verified">Verified</span>
+                            {% elif i.status == "Rejected" %}
+                            <span class="status-badge status-rejected">Rejected</span>
+                            {% else %}
+                            <span class="status-badge status-pending">Pending</span>
                             {% endif %}
                         </td>
                         <td data-label="Action">

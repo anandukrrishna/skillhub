@@ -306,7 +306,7 @@
         .project-desc {
             font-size: 12px;
             color: var(--ink-faint);
-            max-width: 260px;
+            max-width: 280px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -368,11 +368,13 @@
             font-size: 12.5px;
             font-weight: 600;
             color: var(--accent);
+            white-space: nowrap;
         }
         .file-link:hover { color: var(--accent-hover); }
         .no-file {
             font-size: 12.5px;
             color: var(--ink-faint);
+            white-space: nowrap;
         }
 
         .status-badge {
@@ -435,10 +437,6 @@
         }
 
         /* ---------- responsive ---------- */
-        @media (max-width: 900px) {
-            thead th:nth-child(5), tbody td:nth-child(5) { display: none; } /* Description */
-        }
-
         @media (max-width: 720px) {
             .page-head { flex-direction: column; align-items: flex-start; }
             .search-box { max-width: none; }
@@ -603,7 +601,6 @@
                             <th>Project</th>
                             <th>Student</th>
                             <th>Department</th>
-                            <th>Description</th>
                             <th>Submitted</th>
                             <th>File</th>
                             <th>Status</th>
@@ -611,124 +608,56 @@
                     </thead>
                     <tbody>
                         {% for i in project %}
-                        {% if i.status == "Verified" %}
-                            {% with status="verified" %}
-                            <tr data-search="{{ i.name|lower }} {{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }}" data-status="{{ status }}">
-                                <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
-                                <td class="cell-project-td" data-label="">
-                                    <div class="cell-project">
-                                        <span class="project-title">{{ i.name }}</span>
-                                        <span class="project-desc">{{ i.description }}</span>
-                                    </div>
-                                </td>
-                                <td class="cell-student-td" data-label="Student">
-                                    <div class="cell-student">
-                                        {% if i.studentid.photo %}
-                                        <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
-                                        {% else %}
-                                        <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
-                                        {% endif %}
-                                        <span class="student-name">{{ i.studentid.name }}</span>
-                                        <span class="mobile-sl">#{{ forloop.counter }}</span>
-                                    </div>
-                                </td>
-                                <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
-                                <td data-label="Description">{{ i.description }}</td>
-                                <td class="cell-date" data-label="Submitted">{{ i.date }}</td>
-                                <td data-label="File">
-                                    {% if i.file %}
-                                    <a href="{{ i.file.url }}" class="file-link" target="_blank" rel="noopener">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                                        View File
-                                    </a>
+                        <tr data-search="{{ i.name|lower }} {{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }}"
+                            data-status="{{ i.status|lower }}">
+
+                            <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
+
+                            <td class="cell-project-td" data-label="">
+                                <div class="cell-project">
+                                    <span class="project-title">{{ i.name }}</span>
+                                    <span class="project-desc" title="{{ i.description }}">{{ i.description }}</span>
+                                </div>
+                            </td>
+
+                            <td class="cell-student-td" data-label="Student">
+                                <div class="cell-student">
+                                    {% if i.studentid.photo %}
+                                    <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
                                     {% else %}
-                                    <span class="no-file">No file</span>
+                                    <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
                                     {% endif %}
-                                </td>
-                                <td data-label="Status">
-                                    <span class="status-badge is-verified"><span class="dot"></span>Verified</span>
-                                </td>
-                            </tr>
-                            {% endwith %}
-                        {% elif i.status == "Rejected" %}
-                            {% with status="rejected" %}
-                            <tr data-search="{{ i.name|lower }} {{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }}" data-status="{{ status }}">
-                                <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
-                                <td class="cell-project-td" data-label="">
-                                    <div class="cell-project">
-                                        <span class="project-title">{{ i.name }}</span>
-                                        <span class="project-desc">{{ i.description }}</span>
-                                    </div>
-                                </td>
-                                <td class="cell-student-td" data-label="Student">
-                                    <div class="cell-student">
-                                        {% if i.studentid.photo %}
-                                        <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
-                                        {% else %}
-                                        <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
-                                        {% endif %}
-                                        <span class="student-name">{{ i.studentid.name }}</span>
-                                        <span class="mobile-sl">#{{ forloop.counter }}</span>
-                                    </div>
-                                </td>
-                                <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
-                                <td data-label="Description">{{ i.description }}</td>
-                                <td class="cell-date" data-label="Submitted">{{ i.date }}</td>
-                                <td data-label="File">
-                                    {% if i.file %}
-                                    <a href="{{ i.file.url }}" class="file-link" target="_blank" rel="noopener">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                                        View File
-                                    </a>
-                                    {% else %}
-                                    <span class="no-file">No file</span>
-                                    {% endif %}
-                                </td>
-                                <td data-label="Status">
-                                    <span class="status-badge is-rejected"><span class="dot"></span>Rejected</span>
-                                </td>
-                            </tr>
-                            {% endwith %}
-                        {% else %}
-                            {% with status="pending" %}
-                            <tr data-search="{{ i.name|lower }} {{ i.studentid.name|lower }} {{ i.studentid.departmentid.name|lower }}" data-status="{{ status }}">
-                                <td class="cell-sl" data-label="Sl No">{{ forloop.counter }}</td>
-                                <td class="cell-project-td" data-label="">
-                                    <div class="cell-project">
-                                        <span class="project-title">{{ i.name }}</span>
-                                        <span class="project-desc">{{ i.description }}</span>
-                                    </div>
-                                </td>
-                                <td class="cell-student-td" data-label="Student">
-                                    <div class="cell-student">
-                                        {% if i.studentid.photo %}
-                                        <img class="avatar-photo" src="{{ i.studentid.photo.url }}" alt="{{ i.studentid.name }}">
-                                        {% else %}
-                                        <div class="avatar-fallback">{{ i.studentid.name|slice:":1" }}</div>
-                                        {% endif %}
-                                        <span class="student-name">{{ i.studentid.name }}</span>
-                                        <span class="mobile-sl">#{{ forloop.counter }}</span>
-                                    </div>
-                                </td>
-                                <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
-                                <td data-label="Description">{{ i.description }}</td>
-                                <td class="cell-date" data-label="Submitted">{{ i.date }}</td>
-                                <td data-label="File">
-                                    {% if i.file %}
-                                    <a href="{{ i.file.url }}" class="file-link" target="_blank" rel="noopener">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                                        View File
-                                    </a>
-                                    {% else %}
-                                    <span class="no-file">No file</span>
-                                    {% endif %}
-                                </td>
-                                <td data-label="Status">
-                                    <span class="status-badge is-pending"><span class="dot"></span>Pending</span>
-                                </td>
-                            </tr>
-                            {% endwith %}
-                        {% endif %}
+                                    <span class="student-name">{{ i.studentid.name }}</span>
+                                    <span class="mobile-sl">#{{ forloop.counter }}</span>
+                                </div>
+                            </td>
+
+                            <td data-label="Department"><span class="dept-tag">{{ i.studentid.departmentid.name }}</span></td>
+
+                            <td class="cell-date" data-label="Submitted">{{ i.date }}</td>
+
+                            <td data-label="File">
+                                {% if i.file %}
+                                <a href="{{ i.file.url }}" class="file-link" target="_blank" rel="noopener">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                    View File
+                                </a>
+                                {% else %}
+                                <span class="no-file">No file</span>
+                                {% endif %}
+                            </td>
+
+                            <td data-label="Status">
+                                {% if i.status == "Verified" %}
+                                <span class="status-badge is-verified"><span class="dot"></span>Verified</span>
+                                {% elif i.status == "Rejected" %}
+                                <span class="status-badge is-rejected"><span class="dot"></span>Rejected</span>
+                                {% else %}
+                                <span class="status-badge is-pending"><span class="dot"></span>Pending</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
